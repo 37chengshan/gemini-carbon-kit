@@ -151,6 +151,8 @@ class MCPServerConfig:
     messages_path: str = "/messages"
     auth_token: str | None = None
     public_base_url: str = ""
+    oauth_client_id: str = ""
+    oauth_client_secret: str = ""
     allow_query_token: bool = True
     allow_path_token: bool = True
     allow_unauthenticated_remote: bool = False
@@ -1395,6 +1397,16 @@ def build_mcp_arg_parser() -> argparse.ArgumentParser:
         help="Public HTTPS base URL for OAuth discovery (e.g. https://mcp.example.com). Enables OAuth endpoints.",
     )
     parser.add_argument(
+        "--oauth-client-id",
+        default=os.environ.get("GEMINI_MCP_OAUTH_CLIENT_ID", ""),
+        help="Pre-registered OAuth client ID for Gemini advanced settings (skip DCR).",
+    )
+    parser.add_argument(
+        "--oauth-client-secret",
+        default=os.environ.get("GEMINI_MCP_OAUTH_CLIENT_SECRET", ""),
+        help="Pre-registered OAuth client secret for Gemini advanced settings.",
+    )
+    parser.add_argument(
         "--generate-token",
         action="store_true",
         help="Print a fresh 256-bit cryptographically secure token to stdout and exit.",
@@ -1512,6 +1524,10 @@ def load_mcp_config_from_args(argv: list[str] | None = None) -> MCPServerConfig:
         messages_path=str(messages_path),
         auth_token=auth_token,
         public_base_url=str(ns.public_base_url or file_cfg.get("public_base_url", "")),
+        oauth_client_id=str(ns.oauth_client_id or file_cfg.get("oauth_client_id", "")),
+        oauth_client_secret=str(
+            ns.oauth_client_secret or file_cfg.get("oauth_client_secret", "")
+        ),
         allow_query_token=not bool(ns.disable_query_token or file_cfg.get("disable_query_token", False)),
         allow_path_token=not bool(ns.disable_path_token or file_cfg.get("disable_path_token", False)),
         allow_unauthenticated_remote=bool(

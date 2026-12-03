@@ -28,6 +28,7 @@ import queue
 import re
 import secrets
 import socket
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -40,6 +41,16 @@ if TYPE_CHECKING:
 
 
 TOKEN_QUERY_REDACT_RE = re.compile(r"([?&]token=)[^&\s\"']+", re.IGNORECASE)
+
+# Official Gemini Connected Apps redirect URI allowlist.
+GOOGLE_REDIRECT_PREFIXES: tuple[str, ...] = (
+    "https://oauth-redirect.googleusercontent.com/r/",
+    "https://oauth-redirect-sandbox.googleusercontent.com/r/",
+    "https://oauth-redirect-test.googleusercontent.com/r/",
+    "https://oauth-redirect.googleusercontent.com/a/",
+    "https://oauth-redirect-sandbox.googleusercontent.com/a/",
+    "https://oauth-redirect-test.googleusercontent.com/a/",
+)
 
 
 @dataclass
@@ -273,6 +284,15 @@ class MCPHTTPServer(ThreadingHTTPServer):
         self.oauth_clients: dict[str, dict[str, Any]] = {}
         self.oauth_codes: dict[str, dict[str, Any]] = {}
         self.oauth_lock = threading.Lock()
+        if self.mcp_config.oauth_client_id and self.mcp_config.oauth_client_secret:
+            self.oauth_clients[self.mcp_config.oauth_client_id] = {
+                "client_id": self.mcp_config.oauth_client_id,
+                "client_secret": self.mcp_config.oauth_client_secret,
+                "redirect_uris": [prefix + "*" for prefix in GOOGLE_REDIRECT_PREFIXES],
+                "token_endpoint_auth_method": "client_secret_post",
+                "client_name": "Gemini pre-registered",
+                "preregistered": True,
+            }
         self.shutdown_event = threading.Event()
         super().__init__(server_address, MCPHTTPRequestHandler)
 
@@ -548,6 +568,11 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
         }
         with self.server.oauth_lock:
             self.server.oauth_clients[client_id] = record
+        sys.stderr.write(
+            f"[oauth] registered {client_id} redirect_uris={redirect_uris} "
+            f"auth_method={method}\n"
+        )
+        sys.stderr.flush()
         body = {
             "client_id": client_id,
             "client_id_issued_at": int(time.time()),
@@ -599,6 +624,41 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
 <button type="button" onclick="history.back()">取消</button></p>
 </form></body></html>"""
 
+    @staticmethod
+    def _redirect_allowed(record: dict[str, Any], redirect_uri: str) -> bool:
+        for allowed in record.get("redirect_uris", []):
+            if allowed.endswith("*"):
+                if redirect_uri.startswith(allowed[:-1]):
+                    return True
+            elif hmac.compare_digest(redirect_uri.encode("utf-8"), allowed.encode("utf-8")):
+                return True
+        return False
+
+    def _issue_authorization_code(self, record: dict[str, Any], params: dict[str, list[str]]) -> None:
+        client_id = str(record["client_id"])
+        redirect_uri = (params.get("redirect_uri") or [""])[0]
+        code = secrets.token_urlsafe(24)
+        expiry = time.monotonic() + 300
+        with self.server.oauth_lock:
+            self.server.oauth_codes[code] = {
+                "client_id": client_id,
+                "redirect_uri": redirect_uri,
+                "code_challenge": (params.get("code_challenge") or [""])[0],
+                "code_challenge_method": (params.get("code_challenge_method") or [""])[0],
+                "expiry": expiry,
+            }
+        query = {"code": code}
+        state = (params.get("state") or [""])[0]
+        if state:
+            query["state"] = state
+        sep = "&" if "?" in redirect_uri else "?"
+        location = redirect_uri + sep + urlencode(query)
+        sys.stderr.write(f"[oauth] issued code for {client_id} -> {redirect_uri}\n")
+        sys.stderr.flush()
+        self._send_raw(
+            302, b"", "text/plain", extra_headers={"Location": location, "Cache-Control": "no-store"}
+        )
+
     def _handle_oauth_authorize_get(self, parsed) -> None:
         ctx = self._run_security_preflight(require_auth=False)
         if ctx is None:
@@ -609,12 +669,13 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
         response_type = (params.get("response_type") or ["code"])[0]
         with self.server.oauth_lock:
             record = self.server.oauth_clients.get(client_id)
-        if (
-            not record
-            or redirect_uri not in record["redirect_uris"]
-            or response_type != "code"
-        ):
+        if not record or not self._redirect_allowed(record, redirect_uri) or response_type != "code":
             self._send_html(400, "<h3>Invalid OAuth request</h3>")
+            return
+        if record.get("preregistered"):
+            # Pre-registered client + official Gemini redirect URI: no user login and no
+            # approval code. The client secret is still required at the token endpoint.
+            self._issue_authorization_code(record, params)
             return
         self._send_html(200, self._oauth_authorize_page(params))
 
@@ -630,30 +691,14 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
         approval = (form.get("approval_code") or [""])[0]
         with self.server.oauth_lock:
             record = self.server.oauth_clients.get(client_id)
-        if not record or redirect_uri not in record["redirect_uris"]:
+        if not record or not self._redirect_allowed(record, redirect_uri):
             self._send_html(400, "<h3>Invalid OAuth client</h3>")
             return
         expected = self.server.mcp_config.auth_token or ""
         if not approval or not hmac.compare_digest(approval.encode("utf-8"), expected.encode("utf-8")):
             self._send_html(401, "<h3>批准码错误</h3>")
             return
-        code = secrets.token_urlsafe(24)
-        expiry = time.monotonic() + 300
-        with self.server.oauth_lock:
-            self.server.oauth_codes[code] = {
-                "client_id": client_id,
-                "redirect_uri": redirect_uri,
-                "code_challenge": (form.get("code_challenge") or [""])[0],
-                "code_challenge_method": (form.get("code_challenge_method") or [""])[0],
-                "expiry": expiry,
-            }
-        query = {"code": code}
-        state = (form.get("state") or [""])[0]
-        if state:
-            query["state"] = state
-        sep = "&" if "?" in redirect_uri else "?"
-        location = redirect_uri + sep + urlencode(query)
-        self._send_raw(302, b"", "text/plain", extra_headers={"Location": location, "Cache-Control": "no-store"})
+        self._issue_authorization_code(record, form)
 
     def _handle_oauth_token(self) -> None:
         ctx = self._run_security_preflight(require_auth=False)

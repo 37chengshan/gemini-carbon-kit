@@ -353,6 +353,96 @@ class TestLocalMCPServer(unittest.TestCase):
             httpd.server_close()
             thread.join(timeout=5)
 
+    def test_oauth_preregistered_client_auto_approves_google_redirect(self) -> None:
+        cfg = MCPServerConfig(
+            root_dir=self.root,
+            transport="http",
+            host="127.0.0.1",
+            port=0,
+            auth_token="oauth-test-token",
+            public_base_url="https://mcp.example.test",
+            oauth_client_id="gemini-static-test",
+            oauth_client_secret="client-secret-test",
+        )
+        httpd = LocalMCPServer(cfg).create_http_server()
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        port = httpd.server_address[1]
+
+        def request(method, path, body=None, headers=None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request(method, path, body=body, headers=headers or {})
+            resp = conn.getresponse()
+            data = resp.read()
+            hdrs = {k.lower(): v for k, v in resp.getheaders()}
+            conn.close()
+            return resp.status, hdrs, data
+
+        try:
+            redirect = "https://oauth-redirect.googleusercontent.com/r/test"
+            verifier = "preregistered-verifier-0123456789"
+            challenge = (
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+                .decode()
+                .rstrip("=")
+            )
+            params = {
+                "response_type": "code",
+                "client_id": "gemini-static-test",
+                "redirect_uri": redirect,
+                "state": "st",
+                "scope": "mcp",
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            }
+            status, headers, body = request(
+                "GET", "/oauth/authorize?" + urllib.parse.urlencode(params)
+            )
+            self.assertEqual(status, 302)
+            self.assertNotIn(b"approval_code", body)
+            code = urllib.parse.parse_qs(
+                urllib.parse.urlsplit(headers["location"]).query
+            )["code"][0]
+
+            status, _, body = request(
+                "POST",
+                "/oauth/token",
+                urllib.parse.urlencode(
+                    {
+                        "grant_type": "authorization_code",
+                        "code": code,
+                        "redirect_uri": redirect,
+                        "client_id": "gemini-static-test",
+                        "client_secret": "client-secret-test",
+                        "code_verifier": verifier,
+                    }
+                ).encode(),
+                {"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body)["access_token"], "oauth-test-token")
+
+            status, _, _ = request(
+                "POST",
+                "/oauth/token",
+                urllib.parse.urlencode(
+                    {
+                        "grant_type": "authorization_code",
+                        "code": code,
+                        "redirect_uri": redirect,
+                        "client_id": "gemini-static-test",
+                        "client_secret": "wrong-secret",
+                        "code_verifier": verifier,
+                    }
+                ).encode(),
+                {"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(status, 401)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            thread.join(timeout=5)
+
 
 if __name__ == "__main__":
     unittest.main()
