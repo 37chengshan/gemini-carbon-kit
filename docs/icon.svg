@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="gemini-carbon-kit icon">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#F8FAFC" stroke="#D9E1EA" stroke-width="2"/>
+  <g stroke="#94A3B8" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M40 40 L88 40"/>
+    <path d="M40 40 L64 86"/>
+    <path d="M88 40 L64 86"/>
+  </g>
+  <circle cx="40" cy="40" r="14" fill="#0F766E"/>
+  <circle cx="88" cy="40" r="14" fill="#D97706"/>
+  <circle cx="64" cy="86" r="14" fill="#475569"/>
+  <circle cx="40" cy="40" r="5" fill="#F8FAFC"/>
+  <circle cx="88" cy="40" r="5" fill="#F8FAFC"/>
+  <circle cx="64" cy="86" r="5" fill="#F8FAFC"/>
+</svg>

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.svg" width="120"></p>
+
 # gemini-carbon-kit
 
 **Turn the Gemini desktop app (macOS & Windows) and cloud subagents into programmable, zero-popup local coding workers.**
@@ -13,6 +15,15 @@ The Gemini desktop app (especially **Carbon** in **Task Mode**) offers generous 
 1. **Task State Machine (`gemtask` + `gemwatch`)** — Drives the macOS Gemini app via Accessibility (`agent-desktop`), enforces concurrency slots (default `4`), injects a contract so Gemini maintains `<id>.status.json` + `<id>.md` reports, and polls every `3s` to fire an orchestrator webhook (Orca, n8n, or any HTTPS endpoint).
 2. **Google Drive Sync (`gemdrive`)** — Packages local repositories into `Drive/gemini-dev/<project>/` so cloud-only subagents (`drive:*` tools only) can collaborate in parallel, then verifies base SHA-256 hashes before applying results locally.
 3. **Windows Local MCP (`gemini-local-mcp`)** — A minimal, strictly root-jailed (`--root`) stdio MCP server giving Windows Gemini safe file read/write/replace, directory listing, search, allowlisted `shell=False` command execution, and `status.json` tools.
+
+## 架构 / Architecture
+
+![gemini-carbon-kit architecture](docs/architecture.png)
+
+[交互式架构图 / Interactive architecture diagram](docs/architecture.html)
+
+Orca 通过 `gemtask` 派发任务，经 macOS Accessibility 驱动 Gemini 应用；`gemwatch` 每 3 秒轮询 `.gemini-tasks/` 状态文件并回调 Orca 自动化；`gemdrive` 与 Windows 本地 MCP 负责跨端协作。
+Orca dispatches work through `gemtask`, which drives the Gemini macOS app via Accessibility; `gemwatch` polls the `.gemini-tasks/` status files every 3 seconds and calls back into Orca automation; `gemdrive` and the Windows local MCP cover cross-machine collaboration.
 
 ## Architecture
 
