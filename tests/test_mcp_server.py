@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import http.client
 import io
 import json
@@ -10,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.parse
 from pathlib import Path
 
 REPO_SRC = Path(__file__).resolve().parents[1] / "src"
@@ -235,6 +238,116 @@ class TestLocalMCPServer(unittest.TestCase):
             parsed = json.loads(resp.read())
             self.assertEqual(parsed["result"]["serverInfo"]["name"], "gemini-carbon-local-mcp")
             conn.close()
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            thread.join(timeout=5)
+
+    def test_oauth_discovery_register_authorize_pkce_and_token(self) -> None:
+        cfg = MCPServerConfig(
+            root_dir=self.root,
+            transport="http",
+            host="127.0.0.1",
+            port=0,
+            auth_token="oauth-test-token",
+            public_base_url="https://mcp.example.test",
+        )
+        httpd = LocalMCPServer(cfg).create_http_server()
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        port = httpd.server_address[1]
+
+        def request(method, path, body=None, headers=None):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request(method, path, body=body, headers=headers or {})
+            resp = conn.getresponse()
+            data = resp.read()
+            hdrs = {k.lower(): v for k, v in resp.getheaders()}
+            conn.close()
+            return resp.status, hdrs, data
+
+        try:
+            status, _, body = request("GET", "/.well-known/oauth-authorization-server")
+            self.assertEqual(status, 200)
+            meta = json.loads(body)
+            self.assertEqual(meta["registration_endpoint"], "https://mcp.example.test/oauth/register")
+
+            status, _, body = request(
+                "POST",
+                "/oauth/register",
+                json.dumps(
+                    {
+                        "client_name": "Test Client",
+                        "redirect_uris": ["http://127.0.0.1:9999/callback"],
+                        "token_endpoint_auth_method": "none",
+                    }
+                ).encode(),
+                {"Content-Type": "application/json"},
+            )
+            self.assertEqual(status, 201)
+            client_id = json.loads(body)["client_id"]
+            redirect = "http://127.0.0.1:9999/callback"
+
+            verifier = "test-code-verifier-0123456789abcdef"
+            challenge = (
+                base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+                .decode()
+                .rstrip("=")
+            )
+            authorize_params = {
+                "response_type": "code",
+                "client_id": client_id,
+                "redirect_uri": redirect,
+                "state": "state-1",
+                "scope": "mcp",
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            }
+            status, _, body = request(
+                "GET", "/oauth/authorize?" + urllib.parse.urlencode(authorize_params)
+            )
+            self.assertEqual(status, 200)
+            self.assertIn(b"approval_code", body)
+
+            form = dict(authorize_params, approval_code="oauth-test-token")
+            status, headers, _ = request(
+                "POST",
+                "/oauth/authorize",
+                urllib.parse.urlencode(form).encode(),
+                {"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(status, 302)
+            location = headers["location"]
+            code = urllib.parse.parse_qs(urllib.parse.urlsplit(location).query)["code"][0]
+
+            status, _, body = request(
+                "POST",
+                "/oauth/token",
+                urllib.parse.urlencode(
+                    {
+                        "grant_type": "authorization_code",
+                        "code": code,
+                        "redirect_uri": redirect,
+                        "client_id": client_id,
+                        "code_verifier": verifier,
+                    }
+                ).encode(),
+                {"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(status, 200)
+            access_token = json.loads(body)["access_token"]
+            self.assertEqual(access_token, "oauth-test-token")
+
+            status, _, body = request(
+                "POST",
+                "/mcp",
+                b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}',
+                {"Content-Type": "application/json", "Authorization": f"Bearer {access_token}"},
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(
+                json.loads(body)["result"]["serverInfo"]["name"], "gemini-carbon-local-mcp"
+            )
         finally:
             httpd.shutdown()
             httpd.server_close()
