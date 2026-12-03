@@ -18,7 +18,10 @@ Implements both MCP HTTP specifications on a single Python stdlib `ThreadingHTTP
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import hmac
+import html
 import json
 import os
 import queue
@@ -30,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 if TYPE_CHECKING:
     from .mcp_server import LocalMCPServer, MCPServerConfig
@@ -267,6 +270,9 @@ class MCPHTTPServer(ThreadingHTTPServer):
             max_sessions=self.mcp_config.max_sessions,
             ttl_sec=self.mcp_config.session_ttl_sec,
         )
+        self.oauth_clients: dict[str, dict[str, Any]] = {}
+        self.oauth_codes: dict[str, dict[str, Any]] = {}
+        self.oauth_lock = threading.Lock()
         self.shutdown_event = threading.Event()
         super().__init__(server_address, MCPHTTPRequestHandler)
 
@@ -289,6 +295,7 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
 
     def setup(self) -> None:
         super().setup()
+        self._head_only = False
         try:
             self.connection.settimeout(30.0)
         except Exception:
@@ -317,6 +324,20 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlsplit(self.path)
+        oauth_route = self._oauth_route(parsed.path)
+        if oauth_route in ("resource", "server"):
+            ctx = self._run_security_preflight(require_auth=False)
+            if ctx is None:
+                return
+            if oauth_route == "resource":
+                self._send_json(200, self._oauth_resource_metadata(), cors_origin=ctx["cors_origin"])
+            else:
+                self._send_json(200, self._oauth_server_metadata(), cors_origin=ctx["cors_origin"])
+            return
+        if oauth_route == "authorize":
+            self._handle_oauth_authorize_get(parsed)
+            return
+
         norm_path, _ = self._resolve_route_and_path_token(parsed.path)
         if norm_path == "/health":
             ctx = self._run_security_preflight(require_auth=False)
@@ -349,6 +370,18 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": f"Not found: {ctx['route']}"}, cors_origin=ctx["cors_origin"])
 
     def do_POST(self) -> None:
+        parsed = urlsplit(self.path)
+        oauth_route = self._oauth_route(parsed.path)
+        if oauth_route == "register":
+            self._handle_oauth_register()
+            return
+        if oauth_route == "token":
+            self._handle_oauth_token()
+            return
+        if oauth_route == "authorize":
+            self._handle_oauth_authorize_post()
+            return
+
         ctx = self._run_security_preflight(require_auth=True)
         if ctx is None:
             return
@@ -382,6 +415,317 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
             self._send_empty(204, cors_origin=ctx["cors_origin"])
         else:
             self._send_json(404, {"error": f"Not found: {ctx['route']}"}, cors_origin=ctx["cors_origin"])
+
+    # ------------------------------------------------------------------
+    # Standard OAuth 2.0 authorization server (for Gemini Cloud MCP)
+    # ------------------------------------------------------------------
+
+    def do_HEAD(self) -> None:
+        self._head_only = True
+        parsed = urlsplit(self.path)
+        norm_path, _ = self._resolve_route_and_path_token(parsed.path)
+        if norm_path == "/health":
+            ctx = self._run_security_preflight(require_auth=False)
+            if ctx is None:
+                return
+            from .mcp_server import SERVER_NAME, SERVER_VERSION
+
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "server": SERVER_NAME,
+                    "version": SERVER_VERSION,
+                    "transports": ["streamable-http", "sse"],
+                },
+                cors_origin=ctx["cors_origin"],
+            )
+            return
+        ctx = self._run_security_preflight(require_auth=True)
+        if ctx is None:
+            return
+        cfg = self.server.mcp_config
+        if ctx["route"] in (cfg.http_path, cfg.sse_path):
+            self._send_raw(200, b"", "application/json", cors_origin=ctx["cors_origin"])
+        else:
+            self._send_json(404, {"error": f"Not found: {ctx['route']}"}, cors_origin=ctx["cors_origin"])
+
+    def _oauth_route(self, raw_path: str) -> str | None:
+        cfg = self.server.mcp_config
+        if not (cfg.public_base_url and cfg.auth_token):
+            return None
+        p = (raw_path or "/").rstrip("/") or "/"
+        resource_paths = {
+            "/.well-known/oauth-protected-resource",
+            "/.well-known/oauth-protected-resource/mcp",
+            "/mcp/.well-known/oauth-protected-resource",
+        }
+        server_paths = {
+            "/.well-known/oauth-authorization-server",
+            "/.well-known/oauth-authorization-server/mcp",
+            "/mcp/.well-known/oauth-authorization-server",
+            "/.well-known/openid-configuration",
+            "/.well-known/openid-configuration/mcp",
+            "/mcp/.well-known/openid-configuration",
+        }
+        if p in resource_paths:
+            return "resource"
+        if p in server_paths:
+            return "server"
+        if p == "/oauth/authorize":
+            return "authorize"
+        if p == "/oauth/register":
+            return "register"
+        if p == "/oauth/token":
+            return "token"
+        return None
+
+    def _oauth_resource_metadata(self) -> dict[str, Any]:
+        base = self.server.mcp_config.public_base_url
+        return {
+            "resource": f"{base}/mcp",
+            "authorization_servers": [base],
+            "scopes_supported": ["mcp"],
+            "bearer_methods_supported": ["header"],
+        }
+
+    def _oauth_server_metadata(self) -> dict[str, Any]:
+        base = self.server.mcp_config.public_base_url
+        return {
+            "issuer": base,
+            "authorization_endpoint": f"{base}/oauth/authorize",
+            "token_endpoint": f"{base}/oauth/token",
+            "registration_endpoint": f"{base}/oauth/register",
+            "scopes_supported": ["mcp"],
+            "response_types_supported": ["code"],
+            "grant_types_supported": ["authorization_code", "refresh_token", "client_credentials"],
+            "token_endpoint_auth_methods_supported": [
+                "client_secret_post",
+                "client_secret_basic",
+                "none",
+            ],
+            "code_challenge_methods_supported": ["S256", "plain"],
+        }
+
+    def _send_html(self, status: int, text: str) -> None:
+        self._send_raw(
+            status,
+            text.encode("utf-8"),
+            content_type="text/html; charset=utf-8",
+            extra_headers={"Cache-Control": "no-store"},
+        )
+
+    def _read_form_body(self) -> tuple[dict[str, list[str]], bool]:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > self.server.mcp_config.max_request_body_bytes:
+            self._send_json(413, {"error": "Request body too large"})
+            return {}, False
+        raw = self.rfile.read(length)
+        return parse_qs(raw.decode("utf-8", "replace"), keep_blank_values=True), True
+
+    def _handle_oauth_register(self) -> None:
+        ctx = self._run_security_preflight(require_auth=False)
+        if ctx is None:
+            return
+        payload, ok = self._read_json_body(ctx["cors_origin"])
+        if not ok:
+            return
+        redirect_uris = payload.get("redirect_uris") if isinstance(payload, dict) else None
+        if not isinstance(redirect_uris, list) or not redirect_uris or not all(
+            isinstance(u, str) and u.startswith(("https://", "http://")) for u in redirect_uris
+        ):
+            self._send_json(400, {"error": "invalid_client_metadata", "error_description": "redirect_uris required"})
+            return
+        method = str(payload.get("token_endpoint_auth_method") or "client_secret_post")
+        client_id = "gemini-" + secrets.token_urlsafe(16)
+        client_secret = "" if method == "none" else secrets.token_urlsafe(32)
+        record = {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uris": redirect_uris,
+            "token_endpoint_auth_method": method,
+            "client_name": str(payload.get("client_name") or "Gemini MCP"),
+        }
+        with self.server.oauth_lock:
+            self.server.oauth_clients[client_id] = record
+        body = {
+            "client_id": client_id,
+            "client_id_issued_at": int(time.time()),
+            "redirect_uris": redirect_uris,
+            "grant_types": ["authorization_code", "refresh_token"],
+            "response_types": ["code"],
+            "token_endpoint_auth_method": method,
+            "client_name": record["client_name"],
+        }
+        if client_secret:
+            body["client_secret"] = client_secret
+            body["client_secret_expires_at"] = 0
+        self._send_json(201, body, cors_origin=ctx["cors_origin"])
+
+    def _oauth_authorize_page(self, params: dict[str, list[str]]) -> str:
+        cfg = self.server.mcp_config
+        client_id = (params.get("client_id") or [""])[0]
+        redirect_uri = (params.get("redirect_uri") or [""])[0]
+        client_name = "Gemini"
+        with self.server.oauth_lock:
+            record = self.server.oauth_clients.get(client_id)
+        if record:
+            client_name = str(record.get("client_name") or "Gemini")
+        hidden = []
+        for name in (
+            "client_id",
+            "redirect_uri",
+            "response_type",
+            "state",
+            "scope",
+            "code_challenge",
+            "code_challenge_method",
+        ):
+            value = (params.get(name) or [""])[0]
+            hidden.append(
+                f'<input type="hidden" name="{name}" value="{html.escape(value, quote=True)}">'
+            )
+        return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>Authorize Gemini MCP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+</head><body style="font-family:-apple-system,system-ui,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;color:#202124">
+<h2>授权 {html.escape(client_name)} 访问 MCP</h2>
+<p>客户端 <code>{html.escape(client_id)}</code> 请求访问 <code>{html.escape(cfg.public_base_url)}/mcp</code>。</p>
+<p>输入 MCP 的批准码（approval code）以继续。</p>
+<form method="post" action="/oauth/authorize">
+{''.join(hidden)}
+<label>批准码<br><input type="password" name="approval_code" autocomplete="off" required style="width:100%;padding:8px;margin-top:6px"></label>
+<p><button type="submit" style="padding:9px 18px;margin-right:10px">批准</button>
+<button type="button" onclick="history.back()">取消</button></p>
+</form></body></html>"""
+
+    def _handle_oauth_authorize_get(self, parsed) -> None:
+        ctx = self._run_security_preflight(require_auth=False)
+        if ctx is None:
+            return
+        params = parse_qs(parsed.query, keep_blank_values=True)
+        client_id = (params.get("client_id") or [""])[0]
+        redirect_uri = (params.get("redirect_uri") or [""])[0]
+        response_type = (params.get("response_type") or ["code"])[0]
+        with self.server.oauth_lock:
+            record = self.server.oauth_clients.get(client_id)
+        if (
+            not record
+            or redirect_uri not in record["redirect_uris"]
+            or response_type != "code"
+        ):
+            self._send_html(400, "<h3>Invalid OAuth request</h3>")
+            return
+        self._send_html(200, self._oauth_authorize_page(params))
+
+    def _handle_oauth_authorize_post(self) -> None:
+        ctx = self._run_security_preflight(require_auth=False)
+        if ctx is None:
+            return
+        form, ok = self._read_form_body()
+        if not ok:
+            return
+        client_id = (form.get("client_id") or [""])[0]
+        redirect_uri = (form.get("redirect_uri") or [""])[0]
+        approval = (form.get("approval_code") or [""])[0]
+        with self.server.oauth_lock:
+            record = self.server.oauth_clients.get(client_id)
+        if not record or redirect_uri not in record["redirect_uris"]:
+            self._send_html(400, "<h3>Invalid OAuth client</h3>")
+            return
+        expected = self.server.mcp_config.auth_token or ""
+        if not approval or not hmac.compare_digest(approval.encode("utf-8"), expected.encode("utf-8")):
+            self._send_html(401, "<h3>批准码错误</h3>")
+            return
+        code = secrets.token_urlsafe(24)
+        expiry = time.monotonic() + 300
+        with self.server.oauth_lock:
+            self.server.oauth_codes[code] = {
+                "client_id": client_id,
+                "redirect_uri": redirect_uri,
+                "code_challenge": (form.get("code_challenge") or [""])[0],
+                "code_challenge_method": (form.get("code_challenge_method") or [""])[0],
+                "expiry": expiry,
+            }
+        query = {"code": code}
+        state = (form.get("state") or [""])[0]
+        if state:
+            query["state"] = state
+        sep = "&" if "?" in redirect_uri else "?"
+        location = redirect_uri + sep + urlencode(query)
+        self._send_raw(302, b"", "text/plain", extra_headers={"Location": location, "Cache-Control": "no-store"})
+
+    def _handle_oauth_token(self) -> None:
+        ctx = self._run_security_preflight(require_auth=False)
+        if ctx is None:
+            return
+        form, ok = self._read_form_body()
+        if not ok:
+            return
+        grant_type = (form.get("grant_type") or [""])[0]
+        client_id = (form.get("client_id") or [""])[0]
+        client_secret = (form.get("client_secret") or [""])[0]
+        auth_hdr = self.headers.get("Authorization") or ""
+        if auth_hdr.lower().startswith("basic "):
+            try:
+                decoded = base64.b64decode(auth_hdr[6:].strip()).decode("utf-8")
+                client_id, _, client_secret = decoded.partition(":")
+            except Exception:
+                pass
+        with self.server.oauth_lock:
+            record = self.server.oauth_clients.get(client_id)
+        if not record:
+            self._send_json(401, {"error": "invalid_client"})
+            return
+        method = record.get("token_endpoint_auth_method") or "client_secret_post"
+        if method != "none":
+            expected = str(record.get("client_secret") or "")
+            if not client_secret or not hmac.compare_digest(
+                client_secret.encode("utf-8"), expected.encode("utf-8")
+            ):
+                self._send_json(401, {"error": "invalid_client"})
+                return
+
+        if grant_type == "authorization_code":
+            code = (form.get("code") or [""])[0]
+            with self.server.oauth_lock:
+                entry = self.server.oauth_codes.pop(code, None)
+            if not entry or entry["expiry"] < time.monotonic() or entry["client_id"] != client_id:
+                self._send_json(400, {"error": "invalid_grant"})
+                return
+            if entry["redirect_uri"] != (form.get("redirect_uri") or [""])[0]:
+                self._send_json(400, {"error": "invalid_grant"})
+                return
+            verifier = (form.get("code_verifier") or [""])[0]
+            challenge = entry["code_challenge"]
+            if challenge and not self._verify_pkce(verifier, challenge, entry["code_challenge_method"]):
+                self._send_json(400, {"error": "invalid_grant"})
+                return
+        elif grant_type not in ("refresh_token", "client_credentials"):
+            self._send_json(400, {"error": "unsupported_grant_type"})
+            return
+
+        token = self.server.mcp_config.auth_token or ""
+        self._send_json(
+            200,
+            {
+                "access_token": token,
+                "token_type": "Bearer",
+                "expires_in": 3600,
+                "scope": "mcp",
+                "refresh_token": token,
+            },
+            cors_origin=ctx["cors_origin"],
+        )
+
+    @staticmethod
+    def _verify_pkce(verifier: str, challenge: str, method: str) -> bool:
+        if not verifier:
+            return False
+        if method == "plain":
+            return hmac.compare_digest(verifier, challenge)
+        digest = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("utf-8")).digest()).decode("ascii").rstrip("=")
+        return hmac.compare_digest(digest, challenge)
 
     # ------------------------------------------------------------------
     # Security & routing helpers
@@ -449,11 +793,17 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
             expected_bytes = cfg.auth_token.encode("utf-8")
             actual_bytes = (candidate or "").encode("utf-8")
             if not candidate or not hmac.compare_digest(actual_bytes, expected_bytes):
+                challenge = 'Bearer realm="gemini-carbon-local-mcp"'
+                if cfg.public_base_url:
+                    challenge += (
+                        f', resource_metadata="{cfg.public_base_url}'
+                        '/.well-known/oauth-protected-resource"'
+                    )
                 self._send_json(
                     401,
                     {"error": "Unauthorized: valid Bearer or capability token required"},
                     cors_origin=cors_origin,
-                    extra_headers={"WWW-Authenticate": 'Bearer realm="gemini-carbon-local-mcp"'},
+                    extra_headers={"WWW-Authenticate": challenge},
                 )
                 return None
 
@@ -784,7 +1134,7 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
         for k, v in (extra_headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
-        if body:
+        if body and not self._head_only:
             self.wfile.write(body)
             self.wfile.flush()
 

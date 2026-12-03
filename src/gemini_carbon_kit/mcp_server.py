@@ -150,6 +150,7 @@ class MCPServerConfig:
     sse_path: str = "/sse"
     messages_path: str = "/messages"
     auth_token: str | None = None
+    public_base_url: str = ""
     allow_query_token: bool = True
     allow_path_token: bool = True
     allow_unauthenticated_remote: bool = False
@@ -179,6 +180,12 @@ class MCPServerConfig:
         if self.auth_token is not None:
             tok = self.auth_token.strip()
             self.auth_token = tok if tok else None
+
+        if self.public_base_url:
+            base = self.public_base_url.strip().rstrip("/")
+            if not base.startswith(("https://", "http://")):
+                raise ValueError("public_base_url must start with http:// or https://")
+            self.public_base_url = base
 
         if (
             self.transport != "stdio"
@@ -1383,6 +1390,11 @@ def build_mcp_arg_parser() -> argparse.ArgumentParser:
         help="Read auth token from a local file (recommended to avoid command-line exposure).",
     )
     parser.add_argument(
+        "--public-base-url",
+        default=os.environ.get("GEMINI_MCP_PUBLIC_BASE_URL", ""),
+        help="Public HTTPS base URL for OAuth discovery (e.g. https://mcp.example.com). Enables OAuth endpoints.",
+    )
+    parser.add_argument(
         "--generate-token",
         action="store_true",
         help="Print a fresh 256-bit cryptographically secure token to stdout and exit.",
@@ -1499,6 +1511,7 @@ def load_mcp_config_from_args(argv: list[str] | None = None) -> MCPServerConfig:
         sse_path=str(sse_path),
         messages_path=str(messages_path),
         auth_token=auth_token,
+        public_base_url=str(ns.public_base_url or file_cfg.get("public_base_url", "")),
         allow_query_token=not bool(ns.disable_query_token or file_cfg.get("disable_query_token", False)),
         allow_path_token=not bool(ns.disable_path_token or file_cfg.get("disable_path_token", False)),
         allow_unauthenticated_remote=bool(
