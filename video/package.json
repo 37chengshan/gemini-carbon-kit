@@ -1,0 +1,25 @@
+{
+  "name": "gemini-carbon-kit-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remotion concept & demo videos (16:9 Bilibili + 9:16 Douyin) and 3-ratio covers for gemini-carbon-kit",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:16x9": "remotion render src/index.ts GeminiCarbonLandscape out/gemini-carbon-kit-16x9.mp4",
+    "render:9x16": "remotion render src/index.ts GeminiCarbonVertical out/gemini-carbon-kit-9x16.mp4",
+    "render:covers": "remotion still src/index.ts Cover16x9 out/cover-16x9.png && remotion still src/index.ts Cover9x16 out/cover-9x16.png && remotion still src/index.ts Cover3x4 out/cover-3x4.png",
+    "render:all": "npm run render:16x9 && npm run render:9x16 && npm run render:covers",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.240",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.240"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}

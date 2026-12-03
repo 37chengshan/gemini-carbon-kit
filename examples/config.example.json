@@ -1,0 +1,16 @@
+{
+  "app_name": "Gemini",
+  "model_prefix": "Carbon",
+  "max_running": 4,
+  "state_dir": "~/.local/state/gemtask",
+  "tasks_subdir": ".gemini-tasks",
+  "tasks_dir_override": null,
+  "webhook_file": "~/.config/gemwatch/webhook",
+  "watch_interval_sec": 3.0,
+  "ui_watch_interval_sec": 10.0,
+  "full_check_interval_sec": 600,
+  "idle_notify_interval_sec": 3600,
+  "dev_env_prefix": "",
+  "orchestrator_name": "the orchestrator",
+  "drive_root_folder": "gemini-dev"
+}

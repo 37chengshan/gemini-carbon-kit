@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "gemini-local-workspace": {
+      "command": "python",
+      "args": [
+        "C:\\tools\\gemini-carbon-kit\\mcp\\gemini_local_mcp.py",
+        "--root",
+        "D:\\workspace\\my-project",
+        "--allow-cmds",
+        "python,py,pytest,node,npm,npx,pnpm,git,rg"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}

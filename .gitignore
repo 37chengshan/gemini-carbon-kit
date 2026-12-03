@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Task state & local runtime artifacts
+.gemini-tasks/
+*.status.json
+.gemwatch-sent.json
+
+# Secrets & local configs
+.env
+.env.*
+config.local.json
+mcp-config.local.json
+webhook.txt
+
+# Video (Remotion)
+video/node_modules/
+video/out/
+video/.remotion/
+
+# OS
+.DS_Store
+Thumbs.db
+out/

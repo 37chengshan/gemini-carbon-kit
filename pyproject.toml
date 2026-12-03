@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-carbon-kit"
+version = "0.1.0"
+description = "Orchestrate the Gemini desktop app (macOS & Windows) and cloud subagents as programmable local coding workers."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "gemini-carbon-kit contributors" }
+]
+keywords = ["gemini", "agent", "orchestration", "mcp", "accessibility", "automation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = []
+
+[project.scripts]
+gemtask = "gemini_carbon_kit.cli:gemtask_main"
+gemwatch = "gemini_carbon_kit.cli:gemwatch_main"
+gemdrive = "gemini_carbon_kit.cli:gemdrive_main"
+gemini-local-mcp = "gemini_carbon_kit.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

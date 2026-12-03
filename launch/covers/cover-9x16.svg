@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg916" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060A14"/>
+      <stop offset="55%" stop-color="#0B1222"/>
+      <stop offset="100%" stop-color="#07151F"/>
+    </linearGradient>
+    <radialGradient id="glowTop" cx="25%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBot" cx="80%" cy="85%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid916" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#bg916)"/>
+  <rect width="1080" height="1920" fill="url(#glowTop)"/>
+  <rect width="1080" height="1920" fill="url(#glowBot)"/>
+  <rect width="1080" height="1920" fill="url(#grid916)"/>
+
+  <g transform="translate(76, 170)">
+    <rect width="280" height="54" rx="27" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-width="1.5"/>
+    <text x="140" y="36" text-anchor="middle" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5">OPEN SOURCE · MIT</text>
+
+    <rect x="302" width="320" height="54" rx="27" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-width="1.5"/>
+    <text x="462" y="36" text-anchor="middle" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="22" font-weight="700">ZERO-POPUP AGENT</text>
+  </g>
+
+  <g transform="translate(76, 330)">
+    <text x="0" y="0" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="38" font-weight="700">gemini-carbon-kit</text>
+    <text x="0" y="118" fill="#FFFFFF" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="92" font-weight="900">把 Gemini App</text>
+    <text x="0" y="232" fill="#FFFFFF" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="92" font-weight="900">变成可编排的</text>
+    <text x="0" y="346" fill="#38BDF8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="92" font-weight="900">本地 Agent</text>
+    <text x="0" y="430" fill="#CBD5E1" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="36" font-weight="500">零弹窗并发派活 · 3 秒唤醒 · 跨端协同</text>
+  </g>
+
+  <g transform="translate(76, 870)">
+    <g>
+      <rect width="928" height="250" rx="26" fill="#0F172A" fill-opacity="0.92" stroke="#38BDF8" stroke-width="2.5"/>
+      <text x="40" y="58" fill="#38BDF8" font-family="Inter, sans-serif" font-size="22" font-weight="800" letter-spacing="1.6">01 · TASK STATE MACHINE</text>
+      <text x="40" y="126" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="800">macOS 派活 + 3 秒文件唤醒</text>
+      <text x="40" y="192" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="26">gemtask + &lt;id&gt;.status.json + gemwatch</text>
+    </g>
+
+    <g transform="translate(0, 290)">
+      <rect width="928" height="250" rx="26" fill="#0F172A" fill-opacity="0.92" stroke="#34D399" stroke-width="2.5"/>
+      <text x="40" y="58" fill="#34D399" font-family="Inter, sans-serif" font-size="22" font-weight="800" letter-spacing="1.6">02 · GOOGLE DRIVE RELAY</text>
+      <text x="40" y="126" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="800">云端子代理并行接力</text>
+      <text x="40" y="192" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="26">Drive/gemini-dev/&lt;proj&gt;/ + SHA-256</text>
+    </g>
+
+    <g transform="translate(0, 580)">
+      <rect width="928" height="250" rx="26" fill="#0F172A" fill-opacity="0.92" stroke="#A78BFA" stroke-width="2.5"/>
+      <text x="40" y="58" fill="#A78BFA" font-family="Inter, sans-serif" font-size="22" font-weight="800" letter-spacing="1.6">03 · WINDOWS LOCAL MCP</text>
+      <text x="40" y="126" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="800">Windows 根目录沙盒工具集</text>
+      <text x="40" y="192" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="26">--root Jail · Command Allowlist</text>
+    </g>
+  </g>
+</svg>
