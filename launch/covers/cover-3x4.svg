@@ -1,63 +1,96 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
   <defs>
     <linearGradient id="bg34" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#060A14"/>
-      <stop offset="55%" stop-color="#0B1222"/>
-      <stop offset="100%" stop-color="#07151F"/>
+      <stop offset="0%" stop-color="#FAF9F6"/>
+      <stop offset="52%" stop-color="#F7F8FB"/>
+      <stop offset="100%" stop-color="#F2F6FA"/>
     </linearGradient>
-    <radialGradient id="glow34Top" cx="22%" cy="18%" r="55%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    <radialGradient id="glowTop34" cx="22%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#4285F4" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#4285F4" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#4285F4" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow34Bot" cx="82%" cy="85%" r="52%">
-      <stop offset="0%" stop-color="#10B981" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    <radialGradient id="glowBot34" cx="82%" cy="80%" r="54%">
+      <stop offset="0%" stop-color="#34A853" stop-opacity="0.13"/>
+      <stop offset="60%" stop-color="#34A853" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#34A853" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="titleGrad34" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1967D2"/>
+      <stop offset="52%" stop-color="#4285F4"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="beam34" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="52%" stop-color="#34A853"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="greenBtn34" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34A853"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
     <pattern id="grid34" width="54" height="54" patternUnits="userSpaceOnUse">
-      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#0F172A" stroke-opacity="0.036" stroke-width="1"/>
     </pattern>
+    <filter id="cardShadow34" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.05"/>
+      <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <filter id="greenGlow34" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#16A34A" flood-opacity="0.35"/>
+    </filter>
   </defs>
 
   <rect width="1080" height="1440" fill="url(#bg34)"/>
-  <rect width="1080" height="1440" fill="url(#glow34Top)"/>
-  <rect width="1080" height="1440" fill="url(#glow34Bot)"/>
+  <rect width="1080" height="1440" fill="url(#glowTop34)"/>
+  <rect width="1080" height="1440" fill="url(#glowBot34)"/>
   <rect width="1080" height="1440" fill="url(#grid34)"/>
 
-  <g transform="translate(72, 92)">
-    <rect width="276" height="50" rx="25" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-width="1.5"/>
-    <text x="138" y="33" text-anchor="middle" fill="#7DD3FC" font-family="Inter, sans-serif" font-size="21" font-weight="800" letter-spacing="1.5">OPEN SOURCE · MIT</text>
+  <g transform="translate(72, 84)">
+    <rect width="286" height="52" rx="26" fill="#EFF6FF" stroke="#4285F4" stroke-opacity="0.28" stroke-width="1.5"/>
+    <circle cx="28" cy="26" r="6" fill="#4285F4"/>
+    <text x="48" y="34" fill="#1967D2" font-family="SF Pro Display, Inter, sans-serif" font-size="23" font-weight="700">OPEN SOURCE · MIT</text>
 
-    <rect x="296" width="310" height="50" rx="25" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-width="1.5"/>
-    <text x="451" y="33" text-anchor="middle" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="21" font-weight="700">ZERO-POPUP AGENT</text>
+    <rect x="304" width="236" height="52" rx="26" fill="#F5F3FF" stroke="#8B5CF6" stroke-opacity="0.28" stroke-width="1.5"/>
+    <circle cx="332" cy="26" r="6" fill="#8B5CF6"/>
+    <text x="352" y="34" fill="#6D28D9" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="700">Python 零依赖</text>
+
+    <text x="0" y="172" fill="#0F172A" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="100" font-weight="800" letter-spacing="-2">把 Gemini 变成</text>
+    <text x="0" y="290" fill="url(#titleGrad34)" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="100" font-weight="800" letter-spacing="-2">自动干活的 Agent</text>
+    <text x="0" y="366" fill="#475569" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="37" font-weight="650">零弹窗 4 路并发 · 3 秒唤醒 · 云盘协同 · Win MCP</text>
   </g>
 
-  <g transform="translate(72, 224)">
-    <text x="0" y="0" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="34" font-weight="700">gemini-carbon-kit</text>
-    <text x="0" y="104" fill="#FFFFFF" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="84" font-weight="900">把 Gemini App 变成</text>
-    <text x="0" y="206" fill="#38BDF8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="84" font-weight="900">可编排的本地 Agent</text>
-    <text x="0" y="278" fill="#CBD5E1" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="33" font-weight="500">4 路并发 · 3 秒唤醒 · 云盘接力 · Win MCP</text>
-  </g>
+  <g transform="translate(72, 526)">
+    <rect x="28" y="746" width="880" height="84" rx="28" fill="#FFFFFF" fill-opacity="0.72" stroke="#0F172A" stroke-opacity="0.06" stroke-width="1.5"/>
+    <rect width="936" height="808" rx="36" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.07" stroke-width="1.5" filter="url(#cardShadow34)"/>
 
-  <g transform="translate(72, 588)">
-    <g>
-      <rect width="936" height="224" rx="24" fill="#0F172A" fill-opacity="0.92" stroke="#38BDF8" stroke-width="2.5"/>
-      <text x="36" y="52" fill="#38BDF8" font-family="Inter, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">01 · TASK STATE MACHINE</text>
-      <text x="36" y="114" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="800">macOS 派活 + 3 秒监听唤醒</text>
-      <text x="36" y="176" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="24">gemtask + &lt;id&gt;.status.json + gemwatch</text>
+    <g transform="translate(48, 48)">
+      <rect width="88" height="88" rx="24" fill="url(#greenBtn34)" filter="url(#greenGlow34)"/>
+      <path d="M 25 45 L 39 59 L 63 31" fill="none" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="114" y="2" width="380" height="40" rx="20" fill="#ECFDF5"/>
+      <text x="134" y="29" fill="#15803D" font-family="SF Mono, JetBrains Mono, Consolas, monospace" font-size="24" font-weight="700">PR #128 · 14/14 CHECKS GREEN</text>
+      <text x="114" y="82" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="800">自动派活 → 3s 唤醒 → 交 PR</text>
     </g>
 
-    <g transform="translate(0, 256)">
-      <rect width="936" height="224" rx="24" fill="#0F172A" fill-opacity="0.92" stroke="#34D399" stroke-width="2.5"/>
-      <text x="36" y="52" fill="#34D399" font-family="Inter, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">02 · GOOGLE DRIVE RELAY</text>
-      <text x="36" y="114" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="800">云端子代理并行接力校验</text>
-      <text x="36" y="176" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="24">Drive/gemini-dev/&lt;proj&gt;/ + SHA-256</text>
+    <rect x="48" y="176" width="840" height="6" rx="3" fill="url(#beam34)"/>
+
+    <g transform="translate(48, 220)">
+      <rect width="840" height="162" rx="24" fill="#EFF6FF"/>
+      <text x="34" y="62" fill="#1967D2" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">01 · TASK STATE MACHINE</text>
+      <text x="34" y="122" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="700">macOS 4 路并发 + 3 秒监听唤醒</text>
     </g>
 
-    <g transform="translate(0, 512)">
-      <rect width="936" height="224" rx="24" fill="#0F172A" fill-opacity="0.92" stroke="#A78BFA" stroke-width="2.5"/>
-      <text x="36" y="52" fill="#A78BFA" font-family="Inter, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">03 · WINDOWS LOCAL MCP</text>
-      <text x="36" y="114" fill="#F8FAFC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="800">Windows 根目录沙盒工具集</text>
-      <text x="36" y="176" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="24">--root Jail · Command Allowlist</text>
+    <g transform="translate(48, 404)">
+      <rect width="840" height="162" rx="24" fill="#ECFDF5"/>
+      <text x="34" y="62" fill="#15803D" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">02 · GOOGLE DRIVE RELAY</text>
+      <text x="34" y="122" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="700">云端子代理并行开发 · SHA-256 校验</text>
+    </g>
+
+    <g transform="translate(48, 588)">
+      <rect width="840" height="162" rx="24" fill="#F5F3FF"/>
+      <text x="34" y="62" fill="#6D28D9" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">03 · WINDOWS LOCAL MCP</text>
+      <text x="34" y="122" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="40" font-weight="700">根目录沙盒工具集 · Python 零依赖</text>
     </g>
   </g>
 </svg>

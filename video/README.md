@@ -1,63 +1,61 @@
-# `gemini-carbon-kit` Remotion Video & Cover Suite
+# `gemini-carbon-kit` Light-Mode Remotion Video & Cover Suite
 
-This directory contains the Remotion (React + TypeScript) project for rendering:
-1. **`GeminiCarbonLandscape`** (`1920x1080`, `16:9`, 48s @ 30fps) — Full landscape concept + end-to-end demo video for **Bilibili / YouTube / X**.
-2. **`GeminiCarbonVertical`** (`1080x1920`, `9:16`, 48s @ 30fps) — Native mobile-first vertical layout for **Douyin / Shorts / Xiaohongshu**, with subtitles placed above bottom platform UI overlays.
-3. **Three Aspect-Ratio Launch Covers (`<Still>`)**:
-   - `Cover16x9` (`1920x1080` — Bilibili / YouTube / X Article)
-   - `Cover9x16` (`1080x1920` — Douyin / Reels / Shorts)
-   - `Cover3x4` (`1080x1440` — Xiaohongshu / Douyin 3:4 Feed Cover)
+Apple / Linear / Vercel-inspired light-theme product launch video and multi-ratio cover suite for **`gemini-carbon-kit`**:
 
-All compositions include synchronized bilingual subtitles (`zh` + `en`) and **zero voiceover/audio dependencies**—and require zero external web fonts or network requests at render time.
+1. **`GeminiCarbonLandscape`** (`1920×1080`, `16:9`, 48s @ 30fps) — Landscape launch video for **Bilibili / YouTube / X** (`title ≥ 88px`, `body ≥ 40px`).
+2. **`GeminiCarbonVertical`** (`1080×1920`, `9:16`, 48s @ 30fps) — Dedicated mobile-native vertical layout (never scaled-down landscape!) for **Douyin / Shorts / Xiaohongshu** (`title ≥ 88px`, `body ≥ 48px`, bottom safe zone reserved above platform overlays).
+3. **Three Dedicated Light-Mode Launch Covers (`<Still>`)**:
+   - `Cover16x9` (`1920×1080` — Bilibili / YouTube / X)
+   - `Cover9x16` (`1080×1920` — Douyin / Reels / Shorts, safe within `y: 240–1580`)
+   - `Cover3x4` (`1080×1440` — Xiaohongshu / Douyin 3:4 Dual-Column Feed)
 
-## Timeline Structure (48 Seconds / 1440 Frames @ 30 fps)
+## Visual & Motion Highlights
 
-- **`00:00 – 00:16` (`frames 0–479`) — Act I: Concept & Architecture**
-  - Animated topology linking **Gemini Desktop App (Carbon Task Mode)** with **01 Task State Machine (`gemtask` + `gemwatch`)**, **02 Google Drive Sync (`gemdrive`)**, and **03 Windows Local MCP (`gemini-local-mcp`)**.
-- **`00:16 – 00:24` (`frames 480–719`) — Act II, Step 1: Zero-Popup Dispatch**
-  - `gemtask start` attaches the connected repository, checks Carbon Task Mode, and injects the `.status.json` + `.md` contract footer.
-- **`00:24 – 00:32` (`frames 720–959`) — Act II, Step 2: Live `status.json` Transitions**
-  - Live transition of `.gemini-tasks/fix-42.status.json` (`running` steps → `done`) alongside `fix-42.md` ending in `STATUS: DONE`.
-- **`00:32 – 00:40` (`frames 960–1199`) — Act II, Step 3: 3-Second Watcher Wakeup**
-  - `gemwatch` 3.0s polling radar detects completion and POSTs `{"id":"fix-42","state":"done"}` to wake the external orchestrator.
-- **`00:40 – 00:48` (`frames 1200–1439`) — Act II, Step 4: Automated Verification & PR**
-  - Orchestrator acknowledges `fix-42`, pushes the branch, and opens Pull Request `#128`.
+- **Light-Mode Optical System**: Warm ivory & cool alabaster canvases (`#FAF9F6` / `#F7F8FB`), pure white elevated porcelain cards (`#FFFFFF`) with 4-layer Shadow-as-Border depth, and soft Google Blue (`#4285F4`), Green (`#34A853`), and Purple (`#8B5CF6`) accents.
+- **13 Tight Visual Beats (Every 3–4 Seconds)**:
+  - `00:00 – 00:04`: 3D perspective card flip (`Before: Manual GUI` → `After: Zero-Popup Local Agent`) with specular sheen sweep.
+  - `00:04 – 00:16`: Progressive 3-pillar light Bento (`gemtask + gemwatch`, `gemdrive`, `gemini-local-mcp`) with animated light-beam bus and optical zoom-through transition.
+  - `00:16 – 00:24`: Light terminal `gemtask start` typewriter → 4-slot Carbon concurrency pool activation.
+  - `00:24 – 00:32`: Pre-tokenized `status.json` syntax-highlighted typewriter (`running` → `done` row pulse) + `.md` `STATUS: DONE` stamp.
+  - `00:32 – 00:40`: SVG `3.0s` countdown ring (`tabular-nums` elastic ticks + dual zero-crossing ripples) + high-speed Webhook light-beam waking Orca.
+  - `00:40 – 00:48`: GitHub `PR #128` morphing from spinning checks to emerald green checkmark with celebratory particle burst → clean Apple-style brand lockup.
 
-## Prerequisites (Windows / macOS / Linux)
+## Windows Render Commands (PowerShell / CMD)
 
-- **Node.js 18+** and **npm 9+** (Remotion v4 automatically bundles headless Chromium and FFmpeg on first render).
+Run inside `video\` on Windows (Node.js 18+ required; Remotion v4 automatically manages headless Chromium & FFmpeg):
 
-## Install & Render Commands
-
-Run from `video/` (works identically in Windows PowerShell, Command Prompt, or macOS/Linux bash):
-
-```bash
+```powershell
 cd video
 npm install
 
-# Optional: Verify TypeScript types
-npx tsc --noEmit
+# 1. Typecheck (verify zero TypeScript errors)
+npm run typecheck
 
-# Optional: Interactive preview in Remotion Studio
-npx remotion studio src/index.ts
+# 2. One-command render (outputs MP4s + PNG covers directly into ..\out\)
+npm run render:all
 ```
 
-### Render Both Videos (16:9 Bilibili + 9:16 Douyin)
+### Individual Render Commands (PowerShell / CMD)
 
-```bash
-# 16:9 Landscape MP4 (1920x1080, H.264)
-npx remotion render src/index.ts GeminiCarbonLandscape out/gemini-carbon-kit-16x9.mp4 --codec=h264
+```powershell
+# 16:9 Landscape Video (1920x1080 MP4)
+npx remotion render src/index.ts GeminiCarbonLandscape ../out/gemini-carbon-kit-16x9.mp4 --codec=h264 --crf=18
 
-# 9:16 Vertical MP4 (1080x1920, H.264)
-npx remotion render src/index.ts GeminiCarbonVertical out/gemini-carbon-kit-9x16.mp4 --codec=h264
+# 9:16 Vertical Video (1080x1920 MP4)
+npx remotion render src/index.ts GeminiCarbonVertical ../out/gemini-carbon-kit-9x16.mp4 --codec=h264 --crf=18
+
+# 3 Light-Mode Covers (PNG) to ..\out\ and ..\launch\covers\
+npx remotion still src/index.ts Cover16x9 ../out/cover-16x9.png
+npx remotion still src/index.ts Cover9x16 ../out/cover-9x16.png
+npx remotion still src/index.ts Cover3x4  ../out/cover-3x4.png
+
+npx remotion still src/index.ts Cover16x9 ../launch/covers/cover-16x9.png
+npx remotion still src/index.ts Cover9x16 ../launch/covers/cover-9x16.png
+npx remotion still src/index.ts Cover3x4  ../launch/covers/cover-3x4.png
 ```
 
-### Render All Three Cover Ratios (16:9, 9:16, 3:4)
+### Generate Contact Sheet (`sheet-16x9.jpg`) via FFmpeg on Windows
 
-```bash
-npx remotion still src/index.ts Cover16x9 out/cover-16x9.png
-npx remotion still src/index.ts Cover9x16 out/cover-9x16.png
-npx remotion still src/index.ts Cover3x4 out/cover-3x4.png
+```powershell
+ffmpeg -y -i ../out/gemini-carbon-kit-16x9.mp4 -vf "fps=1/4,scale=480:-1,tile=4x3" -q:v 2 ../out/sheet-16x9.jpg
 ```
-
-*(Standalone zero-dependency SVG/HTML cover sources are also available in [`../launch/covers/`](../launch/covers/).)*
