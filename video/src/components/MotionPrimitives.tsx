@@ -437,8 +437,8 @@ export const CountdownRing3s: React.FC<{
   const dashOffset = circumference * (1 - remaining);
   const ringColor = interpolateColors(
     remaining,
-    [1, 0.45, 0],
-    [LIGHT_PALETTE.blueVivid, LIGHT_PALETTE.purpleVivid, LIGHT_PALETTE.greenVivid]
+    [0, 0.45, 1],
+    [LIGHT_PALETTE.greenVivid, LIGHT_PALETTE.purpleVivid, LIGHT_PALETTE.blueVivid]
   );
 
   const isZero = localFrame >= totalFrames;
