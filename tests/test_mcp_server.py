@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -76,6 +77,7 @@ class TestLocalMCPServer(unittest.TestCase):
                 "read_file",
                 "write_file",
                 "replace_in_file",
+                "patch_file",
                 "list_directory",
                 "search_files",
                 "run_command",
@@ -120,7 +122,20 @@ class TestLocalMCPServer(unittest.TestCase):
 
         # Symlink pointing outside root must also be rejected
         escape_link = self.root / "escape.txt"
-        escape_link.symlink_to(self.outside / "secret.txt")
+        try:
+            escape_link.symlink_to(self.outside / "secret.txt")
+        except OSError as exc:
+            if sys.platform != "win32":
+                raise
+            # Windows without Developer Mode / SeCreateSymbolicLinkPrivilege cannot create
+            # symlinks; a directory junction needs no elevation and must be jailed too.
+            result = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(escape_link), str(self.outside)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                self.skipTest(f"symlink and junction creation unavailable: {exc}")
         with self.assertRaises(WorkspaceSandboxError):
             self.server.workspace.read_file("escape.txt")
 

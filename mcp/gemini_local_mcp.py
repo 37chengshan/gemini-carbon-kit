@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Standalone entrypoint for the root-jailed Gemini Local MCP Server (Windows / macOS / Linux).
 
-Can be invoked directly without `pip install`:
+Supports stdio (default), Streamable HTTP (/mcp), and Legacy SSE (/sse + /messages)
+with zero third-party Python dependencies:
+
     python mcp/gemini_local_mcp.py --root D:\\projects\\my-app
+    python mcp/gemini_local_mcp.py --root D:\\projects\\my-app --transport http --port 8765 --auth-token-file token.txt
 """
 
 from __future__ import annotations

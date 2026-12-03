@@ -1,0 +1,30 @@
+{
+  "root": "D:\\workspace\\my-project",
+  "transport": "http",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "http_path": "/mcp",
+  "sse_path": "/sse",
+  "messages_path": "/messages",
+  "tasks_subdir": ".gemini-tasks",
+  "allowed_commands": [
+    "python",
+    "py",
+    "pytest",
+    "uv",
+    "node",
+    "npm",
+    "npx",
+    "pnpm",
+    "git",
+    "rg"
+  ],
+  "allowed_hosts": [
+    "*.trycloudflare.com",
+    "*.ts.net"
+  ],
+  "allow_git_write": false,
+  "max_read_bytes": 512000,
+  "max_output_chars": 32000,
+  "default_timeout_sec": 30
+}
