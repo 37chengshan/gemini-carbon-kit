@@ -4,13 +4,13 @@ import {GeminiCarbonVideo} from './Video';
 import {CoverArt} from './components/CoverArt';
 
 export const VIDEO_FPS = 30;
-// 48 seconds @ 30fps = 1440 frames (13 rapid visual beats every 3-4 seconds)
-export const VIDEO_DURATION_FRAMES = 1440;
+// 45 seconds @ 30fps = 1350 frames (6 Screen Studio desktop beats + clean GitHub URL outro)
+export const VIDEO_DURATION_FRAMES = 1350;
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      {/* 16:9 Landscape Video for Bilibili / YouTube / X (Title >=88px, Body >=40px) */}
+      {/* 16:9 Landscape Simulated macOS Screen-Recording Demo (1920x1080) */}
       <Composition
         id="GeminiCarbonLandscape"
         component={GeminiCarbonVideo}
@@ -21,7 +21,7 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{orientation: 'landscape' as const}}
       />
 
-      {/* 9:16 Vertical Video for Douyin / Shorts / Xiaohongshu (Dedicated Layout, Body >=48px) */}
+      {/* 9:16 Vertical Cropped-Focus macOS Demo (1080x1920, dedicated camera track) */}
       <Composition
         id="GeminiCarbonVertical"
         component={GeminiCarbonVideo}
@@ -32,7 +32,7 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{orientation: 'vertical' as const}}
       />
 
-      {/* Light-Mode Launch Cover Stills in 3 Dedicated Aspect Ratios */}
+      {/* Light macOS Desktop Capture Covers in 3 Aspect Ratios */}
       <Still
         id="Cover16x9"
         component={CoverArt}

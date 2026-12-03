@@ -1,100 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
   <defs>
-    <linearGradient id="bg916" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FAF9F6"/>
-      <stop offset="52%" stop-color="#F7F8FB"/>
-      <stop offset="100%" stop-color="#F1F5F9"/>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF1F6"/>
+      <stop offset="55%" stop-color="#F4F1EA"/>
+      <stop offset="100%" stop-color="#E8EDF5"/>
     </linearGradient>
-    <radialGradient id="glowTop916" cx="24%" cy="22%" r="55%">
-      <stop offset="0%" stop-color="#4285F4" stop-opacity="0.14"/>
-      <stop offset="60%" stop-color="#4285F4" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#4285F4" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowBot916" cx="80%" cy="74%" r="55%">
-      <stop offset="0%" stop-color="#34A853" stop-opacity="0.13"/>
-      <stop offset="60%" stop-color="#34A853" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#34A853" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="titleGrad916" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#1967D2"/>
-      <stop offset="52%" stop-color="#4285F4"/>
-      <stop offset="100%" stop-color="#7C3AED"/>
-    </linearGradient>
-    <linearGradient id="beam916" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#4285F4"/>
-      <stop offset="52%" stop-color="#34A853"/>
-      <stop offset="100%" stop-color="#8B5CF6"/>
-    </linearGradient>
-    <linearGradient id="greenBtn916" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34A853"/>
-      <stop offset="100%" stop-color="#16A34A"/>
-    </linearGradient>
-    <pattern id="grid916" width="54" height="54" patternUnits="userSpaceOnUse">
-      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#0F172A" stroke-opacity="0.036" stroke-width="1"/>
-    </pattern>
-    <filter id="cardShadow916" x="-12%" y="-12%" width="124%" height="130%">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.05"/>
-      <feDropShadow dx="0" dy="28" stdDeviation="26" flood-color="#0F172A" flood-opacity="0.10"/>
+    <filter id="winShadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.10"/>
     </filter>
-    <filter id="greenGlow916" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#16A34A" flood-opacity="0.35"/>
+    <filter id="heroShadow" x="-10%" y="-10%" width="120%" height="126%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#0F172A" flood-opacity="0.18"/>
     </filter>
   </defs>
-
-  <rect width="1080" height="1920" fill="url(#bg916)"/>
-  <rect width="1080" height="1920" fill="url(#glowTop916)"/>
-  <rect width="1080" height="1920" fill="url(#glowBot916)"/>
-  <rect width="1080" height="1920" fill="url(#grid916)"/>
-
-  <g transform="translate(540, 260)">
-    <g transform="translate(-268, 0)">
-      <rect width="292" height="54" rx="27" fill="#EFF6FF" stroke="#4285F4" stroke-opacity="0.28" stroke-width="1.5"/>
-      <circle cx="30" cy="27" r="6" fill="#4285F4"/>
-      <text x="50" y="36" fill="#1967D2" font-family="SF Pro Display, Inter, sans-serif" font-size="24" font-weight="700">OPEN SOURCE · MIT</text>
-
-      <rect x="308" width="228" height="54" rx="27" fill="#ECFDF5" stroke="#34A853" stroke-opacity="0.28" stroke-width="1.5"/>
-      <circle cx="338" cy="27" r="6" fill="#34A853"/>
-      <text x="358" y="36" fill="#15803D" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">零弹窗 Agent</text>
-    </g>
-
-    <text x="0" y="168" text-anchor="middle" fill="#0F172A" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="98" font-weight="800" letter-spacing="-2">把 Gemini App</text>
-    <text x="0" y="284" text-anchor="middle" fill="#0F172A" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="98" font-weight="800" letter-spacing="-2">变成可编排的</text>
-    <text x="0" y="400" text-anchor="middle" fill="url(#titleGrad916)" font-family="PingFang SC, HarmonyOS Sans SC, Microsoft YaHei, sans-serif" font-size="98" font-weight="800" letter-spacing="-2">本地 Agent</text>
+  <rect width="1080" height="1920" fill="url(#bgGrad)"/>
+  <g transform="translate(56, 246)">
+    <rect x="0" y="-20" width="154" height="28" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.08"/>
+    <text x="77" y="-1" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13.5" font-weight="700" fill="#2563EB">gemini-carbon-kit</text>
+    <text x="168" y="0" font-family="SF Pro Display, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="650" fill="#0F172A">把桌面版 Gemini App 变成自动交 PR 的本地 Agent</text>
   </g>
+  
+        <!-- Top Window: Terminal gemtask + gemwatch -->
+        <g transform="translate(56, 344)">
+          <rect width="968" height="310" rx="14" fill="#FAFBFE" stroke="#0F172A" stroke-opacity="0.09" filter="url(#winShadow)"/>
+          <rect width="968" height="36" rx="14" fill="#F1F5F9"/>
+          <circle cx="22" cy="18" r="5.5" fill="#CBD5E1"/><circle cx="40" cy="18" r="5.5" fill="#CBD5E1"/><circle cx="58" cy="18" r="5.5" fill="#CBD5E1"/>
+          <text x="484" y="23" text-anchor="middle" font-family="SF Pro Text, sans-serif" font-size="13" font-weight="600" fill="#64748B">Terminal — gemtask &amp; gemwatch (3.0s loop)</text>
+          <text x="26" y="74" font-family="SF Mono, Menlo, monospace" font-size="14" fill="#16A34A" font-weight="700">$ gemtask start --folder ~/code/payment-api --id fix-42</text>
+          <text x="26" y="104" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#334155">{"ok": true, "id": "fix-42", "folder_pick": "kept", "slot": "2/4"}</text>
+          <rect x="20" y="128" width="928" height="34" rx="6" fill="#DCFCE7"/>
+          <text x="32" y="150" font-family="SF Mono, Menlo, monospace" font-size="13.5" font-weight="700" fill="#15803D">2026-12-03 01:04:12 notified fix-42 done  [webhook 200 OK · 38ms]</text>
+        </g>
 
-  <g transform="translate(76, 736)">
-    <rect x="28" y="688" width="872" height="86" rx="30" fill="#FFFFFF" fill-opacity="0.72" stroke="#0F172A" stroke-opacity="0.06" stroke-width="1.5"/>
-    <rect width="928" height="752" rx="36" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.07" stroke-width="1.5" filter="url(#cardShadow916)"/>
+        <!-- Middle Window: .gemini-tasks/fix-42.status.json -->
+        <g transform="translate(72, 680)">
+          <rect width="952" height="340" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.09" filter="url(#winShadow)"/>
+          <rect width="952" height="36" rx="14" fill="#F8FAFC"/>
+          <circle cx="22" cy="18" r="5.5" fill="#CBD5E1"/><circle cx="40" cy="18" r="5.5" fill="#CBD5E1"/><circle cx="58" cy="18" r="5.5" fill="#CBD5E1"/>
+          <text x="476" y="23" text-anchor="middle" font-family="SF Mono, monospace" font-size="13" font-weight="600" fill="#475569">.gemini-tasks/fix-42.status.json · STATUS: DONE</text>
+          <text x="32" y="76" font-family="SF Mono, monospace" font-size="14.5" fill="#64748B">{</text>
+          <text x="52" y="108" font-family="SF Mono, monospace" font-size="14.5" fill="#0F172A">"id": <tspan fill="#2563EB">"fix-42"</tspan>,</text>
+          <rect x="28" y="122" width="896" height="30" rx="6" fill="#DCFCE7"/>
+          <text x="52" y="142" font-family="SF Mono, monospace" font-size="14.5" font-weight="700" fill="#0F172A">"state": <tspan fill="#15803D">"done"</tspan>,</text>
+          <text x="52" y="176" font-family="SF Mono, monospace" font-size="14.5" fill="#0F172A">"report": <tspan fill="#15803D">"~/code/payment-api/.gemini-tasks/fix-42.md"</tspan></text>
+          <text x="32" y="208" font-family="SF Mono, monospace" font-size="14.5" fill="#64748B">}</text>
+        </g>
 
-    <g transform="translate(48, 48)">
-      <rect width="88" height="88" rx="24" fill="url(#greenBtn916)" filter="url(#greenGlow916)"/>
-      <path d="M 25 45 L 39 59 L 63 31" fill="none" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
-
-      <rect x="114" y="2" width="380" height="40" rx="20" fill="#ECFDF5"/>
-      <text x="134" y="29" fill="#15803D" font-family="SF Mono, JetBrains Mono, Consolas, monospace" font-size="24" font-weight="700">PR #128 · 14/14 CHECKS GREEN</text>
-      <text x="114" y="82" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="800">自动派活 → 3s 唤醒 → 交 PR</text>
-    </g>
-
-    <rect x="48" y="172" width="832" height="6" rx="3" fill="url(#beam916)"/>
-
-    <g transform="translate(48, 214)">
-      <rect width="832" height="146" rx="24" fill="#EFF6FF"/>
-      <text x="34" y="58" fill="#1967D2" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">01 · TASK STATE MACHINE</text>
-      <text x="34" y="112" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="38" font-weight="700">macOS 4 路并发 + 3 秒文件唤醒</text>
-    </g>
-
-    <g transform="translate(48, 382)">
-      <rect width="832" height="146" rx="24" fill="#ECFDF5"/>
-      <text x="34" y="58" fill="#15803D" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">02 · GOOGLE DRIVE RELAY</text>
-      <text x="34" y="112" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="38" font-weight="700">云端子代理并行接力 · SHA-256 校验</text>
-    </g>
-
-    <g transform="translate(48, 550)">
-      <rect width="832" height="146" rx="24" fill="#F5F3FF"/>
-      <text x="34" y="58" fill="#6D28D9" font-family="SF Mono, Consolas, monospace" font-size="26" font-weight="800">03 · WINDOWS LOCAL MCP</text>
-      <text x="34" y="112" fill="#0F172A" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="38" font-weight="700">根目录沙盒工具集 · Python 零依赖</text>
-    </g>
-  </g>
-
-  <text x="540" y="1568" text-anchor="middle" fill="#64748B" font-family="SF Mono, JetBrains Mono, Consolas, monospace" font-size="30" font-weight="700">gemini-carbon-kit · MIT Open Source</text>
+        <!-- Foreground Bottom Window: GitHub PR #128 -->
+        <g transform="translate(56, 1050)">
+          <rect width="968" height="460" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.12" filter="url(#heroShadow)"/>
+          <rect width="968" height="38" rx="14" fill="#F8FAFC"/>
+          <circle cx="22" cy="19" r="6" fill="#FF5F57"/><circle cx="42" cy="19" r="6" fill="#FEBC2E"/><circle cx="62" cy="19" r="6" fill="#28C840"/>
+          <text x="484" y="24" text-anchor="middle" font-family="SF Pro Text, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Pull Request #128 · 37chengshan/payment-api</text>
+          <text x="32" y="96" font-family="SF Pro Display, sans-serif" font-size="21" font-weight="700" fill="#0F172A">fix(retry): guard idempotency key with atomic CAS lock <tspan fill="#94A3B8">#128</tspan></text>
+          <rect x="32" y="114" width="70" height="24" rx="12" fill="#1F883D"/>
+          <text x="67" y="130" text-anchor="middle" font-family="SF Pro Text, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">● Open</text>
+          <text x="114" y="130" font-family="SF Pro Text, sans-serif" font-size="13" fill="#475569">orca-bot wants to merge fix/42-retry-lock → main  (+38 −9)</text>
+          <rect x="32" y="162" width="904" height="78" rx="10" fill="#ECFDF5" stroke="#86EFAC"/>
+          <circle cx="64" cy="201" r="15" fill="#1F883D"/>
+          <path d="M58 201L62.5 205.5L71 196.5" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="92" y="196" font-family="SF Pro Text, sans-serif" font-size="15" font-weight="700" fill="#14532D">All checks have passed (14/14)</text>
+          <text x="92" y="217" font-family="SF Pro Text, sans-serif" font-size="12.5" fill="#475569">Orca woken via gemwatch webhook · 0 OS popups</text>
+          <rect x="776" y="184" width="142" height="34" rx="7" fill="#1F883D"/>
+          <text x="847" y="206" text-anchor="middle" font-family="SF Pro Text, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">Merge pull request</text>
+          <circle cx="884" cy="214" r="22" fill="#2563EB" fill-opacity="0.10" stroke="#2563EB" stroke-opacity="0.38" stroke-width="1.8"/>
+          <path d="M884 214L884 238L890 232L894 242L898 240L894 230L903 230Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/>
+        </g>
+        
 </svg>

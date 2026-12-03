@@ -1,28 +1,25 @@
-# `gemini-carbon-kit` Light-Mode Remotion Video & Cover Suite
+# `gemini-carbon-kit` Screen-Recording Style Remotion Demo & Cover Suite (v3)
 
-Apple / Linear / Vercel-inspired light-theme product launch video and multi-ratio cover suite for **`gemini-carbon-kit`**:
+Screen Studio / Arc / Linear-inspired **simulated macOS desktop screen-recording** launch video and 3-ratio cover suite for **`gemini-carbon-kit`**:
 
-1. **`GeminiCarbonLandscape`** (`1920×1080`, `16:9`, 48s @ 30fps) — Landscape launch video for **Bilibili / YouTube / X** (`title ≥ 88px`, `body ≥ 40px`).
-2. **`GeminiCarbonVertical`** (`1080×1920`, `9:16`, 48s @ 30fps) — Dedicated mobile-native vertical layout (never scaled-down landscape!) for **Douyin / Shorts / Xiaohongshu** (`title ≥ 88px`, `body ≥ 48px`, bottom safe zone reserved above platform overlays).
-3. **Three Dedicated Light-Mode Launch Covers (`<Still>`)**:
+1. **`GeminiCarbonLandscape`** (`1920×1080`, `16:9`, 45s @ 30fps) — Full simulated macOS Sequoia light desktop with smooth critically-damped camera zoom/pan, vector cursor movement, and concentric click ripples.
+2. **`GeminiCarbonVertical`** (`1080×1920`, `9:16`, 45s @ 30fps) — Dedicated cropped-focus portrait camera track following active window regions across the same live macOS desktop stage (never a shrunk full desktop with empty top/bottom bars).
+3. **Three Desktop-Capture Launch Covers (`<Still>`)**:
    - `Cover16x9` (`1920×1080` — Bilibili / YouTube / X)
-   - `Cover9x16` (`1080×1920` — Douyin / Reels / Shorts, safe within `y: 240–1580`)
-   - `Cover3x4` (`1080×1440` — Xiaohongshu / Douyin 3:4 Dual-Column Feed)
+   - `Cover9x16` (`1080×1920` — Douyin / Reels / Shorts)
+   - `Cover3x4` (`1080×1440` — Xiaohongshu / Douyin 3:4 Feed)
 
-## Visual & Motion Highlights
+## Screen-Recording Storyboard (`45s` Continuous Desktop Flow)
 
-- **Light-Mode Optical System**: Warm ivory & cool alabaster canvases (`#FAF9F6` / `#F7F8FB`), pure white elevated porcelain cards (`#FFFFFF`) with 4-layer Shadow-as-Border depth, and soft Google Blue (`#4285F4`), Green (`#34A853`), and Purple (`#8B5CF6`) accents.
-- **13 Tight Visual Beats (Every 3–4 Seconds)**:
-  - `00:00 – 00:04`: 3D perspective card flip (`Before: Manual GUI` → `After: Zero-Popup Local Agent`) with specular sheen sweep.
-  - `00:04 – 00:16`: Progressive 3-pillar light Bento (`gemtask + gemwatch`, `gemdrive`, `gemini-local-mcp`) with animated light-beam bus and optical zoom-through transition.
-  - `00:16 – 00:24`: Light terminal `gemtask start` typewriter → 4-slot Carbon concurrency pool activation.
-  - `00:24 – 00:32`: Pre-tokenized `status.json` syntax-highlighted typewriter (`running` → `done` row pulse) + `.md` `STATUS: DONE` stamp.
-  - `00:32 – 00:40`: SVG `3.0s` countdown ring (`tabular-nums` elastic ticks + dual zero-crossing ripples) + high-speed Webhook light-beam waking Orca.
-  - `00:40 – 00:48`: GitHub `PR #128` morphing from spinning checks to emerald green checkmark with celebratory particle burst → clean Apple-style brand lockup.
+- **`00:00 – 00:07` · `gemtask` CLI Dispatch**: Camera zooms into macOS Terminal as `gemtask start --folder ~/code/payment-api --prompt-file specs/fix-42.md --id fix-42` types out and prints the JSON dispatch receipt (`folder_pick: "kept"`, `0 popups`).
+- **`00:07 – 00:14.5` · Gemini Desktop App Running**: Camera pans to the Gemini App window (`Task Mode · Carbon · payment-api`), where `fix-42` appears in the sidebar (`2/4` slots active) and executes offline native file & `pytest` tools.
+- **`00:14.5 – 00:22` · Live `.gemini-tasks/status.json` Mutation**: Finder/Editor window reveals `fix-42.status.json` updating `step` milestones in real time before writing `fix-42.md` (`STATUS: DONE`) and flipping `"state": "done"`.
+- **`00:22 – 00:28.5` · `gemwatch` Scrolling Logs**: Terminal switches to the `gemwatch` 3-second polling tab; logs scroll smoothly until `notified fix-42 done` fires the webhook (`200 OK`, secret URL redacted).
+- **`00:28.5 – 00:34.5` · Orca Webhook Wakeup**: Top-right macOS frosted notification slides in and Orca runs the post-sandbox pipeline (`git push`, `gh pr create #128`, `gemtask ack fix-42`).
+- **`00:34.5 – 00:41` · GitHub `PR #128` Opened & Green**: Browser opens `37chengshan/payment-api/pull/128` as CI checks flip to green (`14/14 passed`), then pulls back to the full desktop overview.
+- **`00:41 – 00:45` · Minimal Outro**: Soft frosted veil with `gemini-carbon-kit` + `github.com/37chengshan/gemini-carbon-kit`.
 
 ## Windows Render Commands (PowerShell / CMD)
-
-Run inside `video\` on Windows (Node.js 18+ required; Remotion v4 automatically manages headless Chromium & FFmpeg):
 
 ```powershell
 cd video
@@ -31,31 +28,6 @@ npm install
 # 1. Typecheck (verify zero TypeScript errors)
 npm run typecheck
 
-# 2. One-command render (outputs MP4s + PNG covers directly into ..\out\)
+# 2. Render 16:9 MP4, 9:16 MP4, and all 3 PNG covers into ..\out\
 npm run render:all
-```
-
-### Individual Render Commands (PowerShell / CMD)
-
-```powershell
-# 16:9 Landscape Video (1920x1080 MP4)
-npx remotion render src/index.ts GeminiCarbonLandscape ../out/gemini-carbon-kit-16x9.mp4 --codec=h264 --crf=18
-
-# 9:16 Vertical Video (1080x1920 MP4)
-npx remotion render src/index.ts GeminiCarbonVertical ../out/gemini-carbon-kit-9x16.mp4 --codec=h264 --crf=18
-
-# 3 Light-Mode Covers (PNG) to ..\out\ and ..\launch\covers\
-npx remotion still src/index.ts Cover16x9 ../out/cover-16x9.png
-npx remotion still src/index.ts Cover9x16 ../out/cover-9x16.png
-npx remotion still src/index.ts Cover3x4  ../out/cover-3x4.png
-
-npx remotion still src/index.ts Cover16x9 ../launch/covers/cover-16x9.png
-npx remotion still src/index.ts Cover9x16 ../launch/covers/cover-9x16.png
-npx remotion still src/index.ts Cover3x4  ../launch/covers/cover-3x4.png
-```
-
-### Generate Contact Sheet (`sheet-16x9.jpg`) via FFmpeg on Windows
-
-```powershell
-ffmpeg -y -i ../out/gemini-carbon-kit-16x9.mp4 -vf "fps=1/4,scale=480:-1,tile=4x3" -q:v 2 ../out/sheet-16x9.jpg
 ```

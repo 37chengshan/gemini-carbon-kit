@@ -1,10 +1,17 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
-import {ConceptScene} from './scenes/ConceptScene';
-import {DemoScene} from './scenes/DemoScene';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {DesktopStage} from './scenes/DesktopStage';
+import {OutroOverlay} from './scenes/OutroOverlay';
+import {evaluateCameraRig} from './components/CameraRig';
+import {MacWallpaper} from './components/MacChrome';
 import {Subtitles} from './components/Subtitles';
-import {AmbientBackdrop} from './components/AmbientBackdrop';
-import {FONT_MONO, FONT_SANS, LIGHT_PALETTE, SHADOWS, VideoOrientation} from './theme';
+import {
+  DESKTOP_THEME,
+  FONT_SANS,
+  STAGE_HEIGHT,
+  STAGE_WIDTH,
+  VideoOrientation,
+} from './theme';
 
 export type {VideoOrientation};
 
@@ -16,85 +23,49 @@ export const GeminiCarbonVideo: React.FC<GeminiCarbonVideoProps> = ({
   orientation = 'landscape',
 }) => {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
-  const isVertical = orientation === 'vertical';
+  const {fps, width, height} = useVideoConfig();
 
-  const progress = interpolate(frame, [0, durationInFrames - 1], [0, 100], {
-    extrapolateRight: 'clamp',
-  });
+  const cam = evaluateCameraRig(orientation, frame, fps, width, height);
 
   return (
     <AbsoluteFill
       style={{
+        backgroundColor: DESKTOP_THEME.wallpaperBase,
         fontFamily: FONT_SANS,
-        color: LIGHT_PALETTE.inkPrimary,
+        color: DESKTOP_THEME.inkPrimary,
         overflow: 'hidden',
       }}
     >
-      {/* Continuous Cross-Scene Light Backdrop */}
-      <AmbientBackdrop isVertical={isVertical} />
+      {/* Full-bleed Studio Light Wallpaper behind camera stage (prevents any seam on 9:16 pans) */}
+      <MacWallpaper frame={frame} />
 
-      {/* Minimal Floating Glass Brand Pill (Top-Left) */}
+      {/* Camera-Tracked 1920x1080 Simulated macOS Desktop Stage */}
       <div
         style={{
-          position: 'absolute',
-          top: isVertical ? 62 : 34,
-          left: isVertical ? 68 : 104,
-          zIndex: 20,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: isVertical ? '10px 24px' : '8px 20px',
-          borderRadius: 999,
-          backgroundColor: 'rgba(255, 255, 255, 0.84)',
-          boxShadow: SHADOWS.pill,
+          width: STAGE_WIDTH,
+          height: STAGE_HEIGHT,
+          transformOrigin: '0 0',
+          transform: `translate3d(${cam.tx.toFixed(2)}px, ${cam.ty.toFixed(2)}px, 0) scale(${cam.scale.toFixed(4)})`,
+          filter:
+            cam.motionBlurPx > 0.25
+              ? `blur(${(cam.motionBlurPx * 0.42).toFixed(2)}px)`
+              : 'none',
+          willChange: 'transform',
         }}
       >
-        <span
-          style={{
-            width: 11,
-            height: 11,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #4285F4, #34A853)',
-          }}
+        <DesktopStage
+          frame={frame}
+          fps={fps}
+          cameraScale={cam.scale}
+          orientation={orientation}
         />
-        <span
-          style={{
-            fontFamily: FONT_MONO,
-            fontSize: isVertical ? 28 : 24,
-            fontWeight: 700,
-            color: LIGHT_PALETTE.inkPrimary,
-          }}
-        >
-          gemini-carbon-kit
-        </span>
       </div>
 
-      {/* Act I: 0s - 16s (480 frames, 4 rapid 4s beats) */}
-      <Sequence from={0} durationInFrames={480}>
-        <ConceptScene orientation={orientation} />
-      </Sequence>
-
-      {/* Act II: 16s - 48s (960 frames, 9 rapid 2-4s beats) */}
-      <Sequence from={480} durationInFrames={960}>
-        <DemoScene orientation={orientation} />
-      </Sequence>
-
-      {/* Frosted Light Subtitles (40px on 16:9, 48px on 9:16) */}
+      {/* Minimal Small Caption Pill + Subtle Corner Step HUD */}
       <Subtitles orientation={orientation} />
 
-      {/* Sleek Google Blue -> Green -> Purple Bottom Progress Ribbon */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          height: 8,
-          width: `${progress}%`,
-          background: 'linear-gradient(90deg, #4285F4 0%, #34A853 52%, #8B5CF6 100%)',
-          zIndex: 30,
-        }}
-      />
+      {/* Minimal End Card: Repo Name + GitHub URL (41.0s - 45.0s) */}
+      <OutroOverlay orientation={orientation} startFrame={1230} />
     </AbsoluteFill>
   );
 };

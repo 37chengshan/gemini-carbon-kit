@@ -1,8 +1,8 @@
 {
   "name": "gemini-carbon-kit-video",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Light-mode Remotion launch videos (16:9 + dedicated 9:16) and 3-ratio covers for gemini-carbon-kit",
+  "description": "Screen Studio-style simulated macOS desktop demo videos (16:9 + 9:16) and 3-ratio desktop capture covers for gemini-carbon-kit",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render:16x9": "remotion render src/index.ts GeminiCarbonLandscape ../out/gemini-carbon-kit-16x9.mp4 --codec=h264 --crf=18",

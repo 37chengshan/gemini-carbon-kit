@@ -1,145 +1,165 @@
+import {interpolate, InterpolateOptions} from 'remotion';
+
 export type VideoOrientation = 'landscape' | 'vertical';
 
+export const STAGE_WIDTH = 1920;
+export const STAGE_HEIGHT = 1080;
+
 export const FONT_SANS =
-  '"SF Pro Display", "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif';
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
 
 export const FONT_MONO =
-  '"SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace';
+  '"SF Mono", "JetBrains Mono", "Menlo", "Cascadia Code", "Consolas", ui-monospace, monospace';
 
-export const LIGHT_PALETTE = {
-  // Base canvases (Apple / Linear / Vercel light surfaces)
-  canvasCool: '#F7F8FB',
-  canvasWarm: '#FAF9F6',
-  canvasNeutral: '#F4F5F8',
+export const DESKTOP_THEME = {
+  // Light Studio Wallpaper Palette (Screen Studio / Sequoia light aesthetic)
+  wallpaperBase: '#EEF1F6',
+  wallpaperWarm: '#F4F1EA',
+  wallpaperBlueGlow: 'rgba(147, 184, 248, 0.34)',
+  wallpaperPeachGlow: 'rgba(246, 214, 198, 0.30)',
+  wallpaperMintGlow: 'rgba(167, 226, 204, 0.22)',
 
-  // Card surfaces
-  surfaceWhite: '#FFFFFF',
-  surfaceFrosted: 'rgba(255, 255, 255, 0.88)',
-  surfaceSunken: '#F2F5FA',
-  surfaceCode: '#F8FAFD',
+  // Window & Chrome Surfaces
+  windowBg: 'rgba(255, 255, 255, 0.96)',
+  windowBgTranslucent: 'rgba(255, 255, 255, 0.88)',
+  titlebarActive: 'rgba(248, 250, 252, 0.90)',
+  titlebarInactive: 'rgba(241, 245, 249, 0.86)',
+  sidebarBg: '#F6F8FB',
+  editorGutterBg: '#F8FAFC',
+  terminalBg: '#FAFBFE',
+  terminalHeaderBg: '#F1F5F9',
+  codeBlockBg: '#F4F6FA',
 
-  // Typography inks (never harsh #000000)
+  // Typography Inks (Realistic macOS UI contrast)
   inkPrimary: '#0F172A',
-  inkSecondary: '#475569',
+  inkSecondary: '#334155',
   inkMuted: '#64748B',
   inkSubtle: '#94A3B8',
 
-  // Hairlines
-  hairline: 'rgba(15, 23, 42, 0.07)',
-  hairlineStrong: 'rgba(15, 23, 42, 0.12)',
+  // Hairlines & Borders
+  borderSubtle: 'rgba(15, 23, 42, 0.07)',
+  borderStrong: 'rgba(15, 23, 42, 0.12)',
 
-  // Soft Google Blue
+  // macOS Traffic Lights
+  trafficRed: '#FF5F57',
+  trafficYellow: '#FEBC2E',
+  trafficGreen: '#28C840',
+  trafficMuted: 'rgba(15, 23, 42, 0.14)',
+
+  // Semantic Functional Accents
   blue: '#2563EB',
-  blueVivid: '#4285F4',
-  blueInk: '#1967D2',
-  blueTint: 'rgba(66, 133, 244, 0.09)',
-  blueSoft: '#EFF6FF',
-  blueRing: 'rgba(66, 133, 244, 0.24)',
+  blueSoft: 'rgba(37, 99, 235, 0.09)',
+  blueBorder: 'rgba(37, 99, 235, 0.22)',
 
-  // Soft Google Green
   green: '#16A34A',
-  greenVivid: '#34A853',
-  greenInk: '#15803D',
-  greenTint: 'rgba(52, 168, 83, 0.10)',
-  greenSoft: '#ECFDF5',
-  greenRing: 'rgba(52, 168, 83, 0.26)',
+  greenVivid: '#22C55E',
+  greenSoft: 'rgba(22, 163, 74, 0.10)',
+  greenBorder: 'rgba(22, 163, 74, 0.25)',
 
-  // Soft Google / AI Purple
+  amber: '#D97706',
+  amberSoft: 'rgba(217, 119, 6, 0.10)',
+
   purple: '#7C3AED',
-  purpleVivid: '#8B5CF6',
-  purpleInk: '#6D28D9',
-  purpleTint: 'rgba(139, 92, 246, 0.09)',
-  purpleSoft: '#F5F3FF',
-  purpleRing: 'rgba(139, 92, 246, 0.24)',
-
-  // Warm coral for "before / pain point" card face
-  coralInk: '#DC2626',
-  coralTint: 'rgba(239, 68, 68, 0.08)',
-  coralSoft: '#FEF2F2',
-  coralRing: 'rgba(239, 68, 68, 0.22)',
+  purpleSoft: 'rgba(124, 58, 237, 0.09)',
 } as const;
 
-export const SHADOWS = {
-  // Shadow-as-Border 4-layer optical stacks
-  sm: [
-    'inset 0 1px 0 0 rgba(255, 255, 255, 0.95)',
-    '0 0 0 1px rgba(15, 23, 42, 0.06)',
-    '0 3px 8px -2px rgba(15, 23, 42, 0.04)',
-    '0 12px 26px -6px rgba(15, 23, 42, 0.06)',
-  ].join(', '),
-
-  md: [
-    'inset 0 1.5px 0 0 #FFFFFF',
-    '0 0 0 1px rgba(15, 23, 42, 0.07)',
-    '0 6px 14px -3px rgba(15, 23, 42, 0.05)',
-    '0 22px 48px -12px rgba(15, 23, 42, 0.08)',
-    '0 44px 88px -22px rgba(15, 23, 42, 0.05)',
-  ].join(', '),
-
-  hero: [
-    'inset 0 2px 0 0 #FFFFFF',
+export const MAC_SHADOWS = {
+  windowActive: [
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.85)',
     '0 0 0 1px rgba(15, 23, 42, 0.08)',
-    '0 10px 22px -4px rgba(15, 23, 42, 0.06)',
-    '0 34px 72px -14px rgba(15, 23, 42, 0.11)',
-    '0 68px 128px -26px rgba(15, 23, 42, 0.07)',
+    '0 8px 20px -6px rgba(15, 23, 42, 0.09)',
+    '0 28px 68px -14px rgba(15, 23, 42, 0.18)',
+    '0 56px 116px -28px rgba(15, 23, 42, 0.12)',
   ].join(', '),
 
-  pill: [
-    'inset 0 1px 0 0 rgba(255, 255, 255, 0.9)',
-    '0 0 0 1px rgba(15, 23, 42, 0.06)',
-    '0 4px 12px -2px rgba(15, 23, 42, 0.05)',
+  windowInactive: [
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.75)',
+    '0 0 0 1px rgba(15, 23, 42, 0.065)',
+    '0 4px 12px -3px rgba(15, 23, 42, 0.05)',
+    '0 16px 38px -10px rgba(15, 23, 42, 0.10)',
+  ].join(', '),
+
+  dock: [
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.82)',
+    '0 0 0 1px rgba(15, 23, 42, 0.08)',
+    '0 10px 28px -6px rgba(15, 23, 42, 0.14)',
+  ].join(', '),
+
+  notification: [
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.90)',
+    '0 0 0 1px rgba(15, 23, 42, 0.09)',
+    '0 12px 32px -6px rgba(15, 23, 42, 0.16)',
+  ].join(', '),
+
+  captionPill: [
+    'inset 0 1px 0 0 rgba(255, 255, 255, 0.14)',
+    '0 0 0 1px rgba(15, 23, 42, 0.24)',
+    '0 8px 24px -4px rgba(15, 23, 42, 0.22)',
   ].join(', '),
 } as const;
 
-export interface LayoutMetrics {
-  isVertical: boolean;
-  // Strictly enforces: 16:9 title >= 88px & body >= 40px; 9:16 body >= 48px
-  heroTitleSize: number;
-  sceneTitleSize: number;
-  cardTitleSize: number;
-  bodySize: number;
-  codeSize: number;
-  badgeSize: number;
-  subtitleZhSize: number;
-  subtitleEnSize: number;
-  padTop: number;
-  padBottom: number;
-  padX: number;
-  cardRadius: number;
+const EPS = 1e-4;
+
+/**
+ * Hardened wrapper around Remotion's interpolate():
+ * 1. Guards against NaN / empty / mismatched array lengths.
+ * 2. Enforces strictly monotonically increasing inputRange.
+ * 3. Clamps both ends by default.
+ */
+export function safeInterpolate(
+  input: number,
+  rawInputRange: readonly number[],
+  outputRange: readonly number[],
+  options?: InterpolateOptions
+): number {
+  const len = Math.min(rawInputRange.length, outputRange.length);
+  if (len === 0 || !Number.isFinite(input)) {
+    return 0;
+  }
+  if (len === 1) {
+    return outputRange[0] ?? 0;
+  }
+
+  const sanitized: number[] = [rawInputRange[0]];
+  for (let i = 1; i < len; i++) {
+    const prev = sanitized[i - 1];
+    const curr = rawInputRange[i];
+    sanitized.push(curr <= prev ? prev + EPS : curr);
+  }
+
+  return interpolate(input, sanitized, outputRange.slice(0, len), {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    ...options,
+  });
 }
 
-export const getLayoutMetrics = (orientation: VideoOrientation): LayoutMetrics => {
-  const isVertical = orientation === 'vertical';
-  if (isVertical) {
-    return {
-      isVertical: true,
-      heroTitleSize: 92,
-      sceneTitleSize: 88,
-      cardTitleSize: 58,
-      bodySize: 48,
-      codeSize: 48,
-      badgeSize: 34,
-      subtitleZhSize: 48,
-      subtitleEnSize: 30,
-      padTop: 148,
-      padBottom: 320,
-      padX: 68,
-      cardRadius: 34,
-    };
+/**
+ * Safe fade-in -> hold -> fade-out envelope with guaranteed monotonic inputRange.
+ */
+export function safeEnvelope(
+  frame: number,
+  startFrame: number,
+  inFrames: number,
+  outFrames: number,
+  endFrame: number
+): number {
+  if (!Number.isFinite(frame)) {
+    return 0;
   }
-  return {
-    isVertical: false,
-    heroTitleSize: 94,
-    sceneTitleSize: 88,
-    cardTitleSize: 52,
-    bodySize: 42,
-    codeSize: 40,
-    badgeSize: 30,
-    subtitleZhSize: 40,
-    subtitleEnSize: 26,
-    padTop: 104,
-    padBottom: 176,
-    padX: 104,
-    cardRadius: 30,
-  };
-};
+  const total = Math.max(endFrame - startFrame, EPS * 4);
+  const reqIn = Math.max(inFrames, EPS);
+  const reqOut = Math.max(outFrames, EPS);
+  const sum = reqIn + reqOut;
+  const scale = sum >= total - EPS ? (total - EPS * 2) / sum : 1;
+
+  const t0 = startFrame;
+  const t1 = startFrame + reqIn * scale;
+  const t2 = Math.max(t1 + EPS, endFrame - reqOut * scale);
+  const t3 = Math.max(t2 + EPS, endFrame);
+
+  return interpolate(frame, [t0, t1, t2, t3], [0, 1, 1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+}
