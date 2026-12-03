@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -199,6 +201,44 @@ class TestLocalMCPServer(unittest.TestCase):
         resp = json.loads(outstream.getvalue().decode("utf-8").strip())
         self.assertEqual(resp["id"], 99)
         self.assertEqual(resp["result"], {})
+
+    def test_http_rejection_closes_connection_without_body_desync(self) -> None:
+        # A late preflight rejection (401) must not leave the POST body unread on a
+        # keep-alive connection: the next request would be parsed as garbage.
+        cfg = MCPServerConfig(
+            root_dir=self.root, transport="http", host="127.0.0.1", port=0, auth_token="test-token"
+        )
+        httpd = LocalMCPServer(cfg).create_http_server()
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        port = httpd.server_address[1]
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            body = json.dumps(
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
+            ).encode()
+            conn.request("POST", "/mcp", body=body, headers={"Content-Type": "application/json"})
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 401)
+            self.assertEqual(resp.getheader("Connection"), "close")
+            resp.read()
+
+            # Reusing the same handle must still reach the server cleanly (it reconnects).
+            conn.request(
+                "POST",
+                "/mcp",
+                body=body,
+                headers={"Content-Type": "application/json", "Authorization": "Bearer test-token"},
+            )
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 200)
+            parsed = json.loads(resp.read())
+            self.assertEqual(parsed["result"]["serverInfo"]["name"], "gemini-carbon-local-mcp")
+            conn.close()
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            thread.join(timeout=5)
 
 
 if __name__ == "__main__":

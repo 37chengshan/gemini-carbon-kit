@@ -774,6 +774,12 @@ class MCPHTTPRequestHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        if status >= 400:
+            # Late preflight rejections (auth/host/origin/protocol) return before the
+            # request body is read. Keep-alive reuse would parse that leftover body as
+            # the next request line, so close the connection instead.
+            self.send_header("Connection", "close")
+            self.close_connection = True
         self._write_cors_headers(cors_origin, pna=pna)
         for k, v in (extra_headers or {}).items():
             self.send_header(k, v)
