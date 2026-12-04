@@ -33,7 +33,15 @@ param(
 
     [string]$AllowHosts = "",
 
-    [string]$AllowCmds = ""
+    [string]$AllowCmds = "",
+
+    [string]$PublicBaseUrl = "",
+
+    [string]$OAuthClientIdFile = "",
+
+    [string]$OAuthClientSecretFile = "",
+
+    [switch]$ShowToken
 )
 
 $ErrorActionPreference = "Stop"
@@ -134,6 +142,14 @@ if ($Mode -eq "tunnel" -and -not $EffectiveHosts) {
     $EffectiveHosts = "*.trycloudflare.com,*.ts.net,*.ngrok-free.app,*.ngrok.app"
 }
 
+# Pre-registered OAuth client for Gemini Connected Apps (values stay in files; never echoed)
+if ($OAuthClientIdFile -and $OAuthClientSecretFile) {
+    if (-not (Test-Path -LiteralPath $OAuthClientIdFile)) { throw "OAuth client ID file not found: $OAuthClientIdFile" }
+    if (-not (Test-Path -LiteralPath $OAuthClientSecretFile)) { throw "OAuth client secret file not found: $OAuthClientSecretFile" }
+    $env:GEMINI_MCP_OAUTH_CLIENT_ID = ([IO.File]::ReadAllText($OAuthClientIdFile, [Text.UTF8Encoding]::new($false))).Trim()
+    $env:GEMINI_MCP_OAUTH_CLIENT_SECRET = ([IO.File]::ReadAllText($OAuthClientSecretFile, [Text.UTF8Encoding]::new($false))).Trim()
+}
+
 $PlainProto = "http" + "://"
 $TlsProto = "https" + "://"
 
@@ -146,15 +162,18 @@ Write-Host " Local MCP URL  : $($PlainProto)$HostAddr`:$Port/mcp"
 Write-Host " Local SSE URL  : $($PlainProto)$HostAddr`:$Port/sse"
 if ($UseAuth) {
     Write-Host " Token File     : $TokenFile"
-    Write-Host " Bearer Header  : Authorization: Bearer $TokenValue" -ForegroundColor Yellow
-    Write-Host " Capability Path: /mcp/$TokenValue" -ForegroundColor Green
-    if ($Mode -eq "tunnel") {
+    if ($ShowToken) {
+        Write-Host " Bearer Header  : Authorization: Bearer $TokenValue" -ForegroundColor Yellow
+        Write-Host " Capability Path: /mcp/$TokenValue" -ForegroundColor Green
+    }
+    if ($Mode -eq "tunnel" -and $PublicBaseUrl) {
         Write-Host ""
-        Write-Host " [Tunnel Next Step] Run in another PowerShell window:" -ForegroundColor Magenta
+        Write-Host " Public MCP URL : $($PublicBaseUrl.TrimEnd('/'))/mcp"
+        Write-Host " Gemini custom app auth: OAuth (pre-registered client; no token in URL)" -ForegroundColor Magenta
+    } elseif ($Mode -eq "tunnel") {
+        Write-Host ""
+        Write-Host " [Tunnel Next Step] Run cloudflared in another window:" -ForegroundColor Magenta
         Write-Host "   cloudflared tunnel --url $($PlainProto)127.0.0.1:$Port"
-        Write-Host "   # Or: tailscale funnel $Port"
-        Write-Host " Then paste into Gemini Web -> Settings -> Connected Apps -> Add a custom app:" -ForegroundColor Magenta
-        Write-Host "   $($TlsProto)<your-tunnel-domain>/mcp/$TokenValue" -ForegroundColor Green
     }
 } else {
     Write-Host " Auth Mode      : DISABLED (loopback-only browser extension mode)" -ForegroundColor Yellow
@@ -179,6 +198,9 @@ if ($EffectiveHosts) {
 }
 if ($AllowCmds) {
     $ServerArgs += @("--allow-cmds", $AllowCmds)
+}
+if ($PublicBaseUrl) {
+    $ServerArgs += @("--public-base-url", $PublicBaseUrl)
 }
 
 & $PyExe @ServerArgs

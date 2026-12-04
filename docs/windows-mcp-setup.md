@@ -108,3 +108,36 @@ Instead of passing long CLI flags, you can point `--config` to a JSON file:
 - **`UnicodeDecodeError` or garbled Chinese characters in command output**: Keep `"PYTHONUTF8": "1"` in the `env` block (the server also sets `PYTHONUTF8=1` for child processes automatically).
 - **`python` opens Microsoft Store instead of running Python**: Either disable the `python.exe` App Execution Alias in *Settings → Apps → Advanced app settings → App execution aliases*, or set `"command"` to the full interpreter path (e.g. `"C:\\Users\\<you>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"`).
 - **`npm` or `npx` not found on Windows**: On Windows, Node package runners are `.cmd` shims (`npm.cmd`, `npx.cmd`). Pass `"program": "npm.cmd"` (the allowlist normalizes `.exe` and `.cmd` extensions automatically so `npm` in `--allow-cmds` permits `npm.cmd`).
+
+### 5. Named Tunnel + Pre-registered OAuth (Gemini Web Connected Apps)
+
+For a stable public endpoint instead of a quick tunnel, point a named Cloudflare
+tunnel at the local HTTP server and give Gemini a custom app that authenticates
+with OAuth (no token in the URL):
+
+```powershell
+.\mcp\start-windows-mcp.ps1 -Root F:\dev\mcp-win-sandbox -Mode tunnel -Port 18766 `
+  -TokenFile F:\dev\tools\gemini-carbon-kit\secrets\token `
+  -AllowHosts mcp-win.citygenius.top `
+  -PublicBaseUrl https://mcp-win.citygenius.top `
+  -OAuthClientIdFile F:\dev\tools\gemini-carbon-kit\secrets\oauth-client.id `
+  -OAuthClientSecretFile F:\dev\tools\gemini-carbon-kit\secrets\oauth-client.secret
+```
+
+- `-OAuthClientIdFile` / `-OAuthClientSecretFile` are read at startup and passed
+  through `GEMINI_MCP_OAUTH_CLIENT_ID` / `GEMINI_MCP_OAUTH_CLIENT_SECRET`; the
+  values are never echoed. Use the same client pair in the Gemini custom-app
+  advanced settings so authorization auto-approves.
+- `-PublicBaseUrl` enables the OAuth discovery endpoints; the public MCP URL is
+  `https://mcp-win.citygenius.top/mcp`.
+- The bearer token and capability path are no longer printed by default. Pass
+  `-ShowToken` only in a private terminal when you need them.
+- The named tunnel's ingress service must point at `http://127.0.0.1:18766`
+  (the `-Port` used above) and its DNS record at `<tunnel-id>.cfargotunnel.com`.
+
+> **Restarting the server:** Gemini caches an `Mcp-Session-Id` per connected custom
+> app. After a server restart that ID is gone; Google may then show
+> "encountered an error / something went wrong" while retrying with stale auth.
+> Fix: in Gemini → Settings → Connected Apps, open the custom app, disconnect
+> (解除关联) and re-associate it (关联). A fresh OAuth authorize/token exchange re-establishes
+> the connection (verified 2026-12-04 against `mcp-win.citygenius.top`).
