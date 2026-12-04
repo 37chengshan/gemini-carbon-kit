@@ -59,4 +59,4 @@ gemwatch
 - Add `.gemini-tasks/` to your project `.gitignore` so worker reports are never committed.
 - If `agent-desktop` reports `ELEMENT_NOT_FOUND` due to a lingering popup menu, run `agent-desktop press escape --app Gemini` and retry.
 - Cloud subagents spawned via `invoke_subagent` only have `drive:*` tools (no local filesystem access). Use `gemdrive pack` and `gemdrive apply` (see `docs/drive-sync-protocol.md`) to relay code snapshots through `Drive/gemini-dev/<project>/`.
-- On Windows, where Gemini Desktop lacks Connected Folders, register `mcp/gemini_local_mcp.py --root <DIR>` (see `docs/windows-mcp-setup.md`).
+- On Windows, use the Dual-MCP Golden Combo (`examples/windows-mcp-combo.json` + `scripts/setup-windows-mcp.ps1`): `mcp/gemini_local_mcp.py --root <DIR>` for root-jailed file/test operations paired with `uvx windows-mcp` (`CursorTouch/Windows-MCP`, MIT) for Windows UIA GUI automation (`gemtask --ui-backend windows`; see `docs/windows-mcp-setup.md`).

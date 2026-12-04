@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import re
@@ -19,6 +18,7 @@ from .state import (
     evaluate_task,
     running_tasks,
 )
+from .ui_driver import ui_file_lock
 
 
 def ad(*args: str) -> dict[str, Any]:
@@ -323,8 +323,7 @@ def pump_queue(config: KitConfig) -> list[str]:
     """Dispatch queued tasks while concurrency slots are available."""
     store = TaskStore(config)
     started: list[str] = []
-    with open(config.ui_lock_file, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with ui_file_lock(config.ui_lock_file):
         for qpath, job in store.queued_jobs():
             if len(running_tasks(store, conversations(snap(config)))) >= config.max_running:
                 break
@@ -456,8 +455,7 @@ def watch_ui_approvals_loop(config: KitConfig, interval_sec: float | None = None
                     continue
                 if time.time() - task.get("held_at", 0) < 300:
                     continue
-                with open(config.ui_lock_file, "w") as lock:
-                    fcntl.flock(lock, fcntl.LOCK_EX)
+                with ui_file_lock(config.ui_lock_file):
                     ok, note = handle_attention(config, task)
                 task.setdefault("notes", []).append(note)
                 task["held_at"] = 0 if ok else time.time()

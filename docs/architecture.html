@@ -5034,7 +5034,7 @@
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Google 云端" x="646" y="86" width="568" height="116" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Windows 工作站" x="326" y="576" width="588" height="116" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Windows 工作站（双 MCP 黄金组合）" x="326" y="576" width="888" height="116" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <path data-edge-from="orca" data-edge-to="gemtask" data-edge-label="派发 / 查询" data-edge-key="0" data-edge-id="dispatch" data-composition-points="250,306;350,306" d="M 250 306 L 350 306" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
@@ -5049,6 +5049,7 @@
         <path data-edge-from="orcaAuto" data-edge-to="orca" data-edge-label="唤醒小克" data-edge-key="9" data-edge-id="wake-bot" data-composition-points="155,430;155,342" d="M 155 430 L 155 342" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         <path data-edge-from="winGemini" data-edge-to="winMcp" data-edge-label="stdio MCP" data-edge-key="10" data-edge-id="win-mcp" data-composition-points="550,636;670,636" d="M 550 636 L 670 636" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         <path data-edge-from="winMcp" data-edge-to="taskFiles" data-edge-label="root 内读写" data-edge-key="11" data-edge-id="win-status" data-composition-points="780,600;780,502" d="M 780 600 L 780 502" class="a-security" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="winGuiMcp" data-edge-to="winGemini" data-edge-label="UIA 驱动" data-edge-key="12" data-edge-id="win-uia-gui" data-composition-points="990,636;550,672" d="M 990 656 Q 770 690 550 656" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
 
         <!-- Components -->
         <g id="node-orca" data-node-id="orca" data-node-label="Orca 小克" tabindex="0" role="button" aria-label="聚焦Orca 小克，Bot · 派发 / 验收, macOS 工作站" aria-pressed="false" data-node-kind="external" data-node-sublabel="Bot · 派发 / 验收" data-node-context="macOS 工作站">
@@ -5157,8 +5158,8 @@
         <text data-detail="context" x="1090" y="160" class="t-muted" font-size="9" text-anchor="middle">gemini-dev/&lt;project&gt;/</text>
         </g>
 
-        <g id="node-winGemini" data-node-id="winGemini" data-node-label="Gemini Windows 应用" tabindex="0" role="button" aria-label="聚焦Gemini Windows 应用，无本地文件访问, Windows 工作站" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="无本地文件访问" data-node-context="Windows 工作站">
-          <title>Gemini Windows 应用 · 无本地文件访问 · Windows 工作站</title>
+        <g id="node-winGemini" data-node-id="winGemini" data-node-label="Gemini Windows 应用" tabindex="0" role="button" aria-label="聚焦Gemini Windows 应用，双 MCP 黄金组合, Windows 工作站" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="双 MCP 黄金组合" data-node-context="Windows 工作站">
+          <title>Gemini Windows 应用 · 双 MCP 黄金组合 · Windows 工作站</title>
           <rect x="350" y="600" width="200" height="72" rx="6" class="c-mask"/>
           <rect x="350" y="600" width="200" height="72" rx="6" class="c-frontend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(356 606) scale(0.6875)">
@@ -5168,7 +5169,7 @@
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="450" y="634" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Gemini Windows 应用</text>
-        <text data-detail="context" x="450" y="650" class="t-muted" font-size="9" text-anchor="middle">无本地文件访问</text>
+        <text data-detail="context" x="450" y="650" class="t-muted" font-size="9" text-anchor="middle">双 MCP 黄金组合</text>
         </g>
 
         <g id="node-winMcp" data-node-id="winMcp" data-node-label="gemini-local-mcp" tabindex="0" role="button" aria-label="聚焦gemini-local-mcp，--root 沙盒 · shell=False, Windows 工作站" aria-pressed="false" data-node-kind="security" data-node-sublabel="--root 沙盒 · shell=False" data-node-context="Windows 工作站">
@@ -5181,6 +5182,17 @@
           </g>
           <text data-node-label="" data-detail-anchor="" x="780" y="634" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">gemini-local-mcp</text>
         <text data-detail="context" x="780" y="650" class="t-muted" font-size="9" text-anchor="middle">--root 沙盒 · shell=False</text>
+        </g>
+
+        <g id="node-winGuiMcp" data-node-id="winGuiMcp" data-node-label="Windows-MCP (GUI)" tabindex="0" role="button" aria-label="聚焦Windows-MCP (GUI)，uvx windows-mcp · UIA 操控, Windows 工作站" aria-pressed="false" data-node-kind="backend" data-node-sublabel="uvx windows-mcp · UIA 操控" data-node-context="Windows 工作站">
+          <title>CursorTouch/Windows-MCP (MIT) · uvx windows-mcp · Windows UIA GUI 驱动</title>
+          <rect x="990" y="600" width="200" height="72" rx="6" class="c-mask"/>
+          <rect x="990" y="600" width="200" height="72" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 606) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="634" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Windows-MCP (GUI)</text>
+        <text data-detail="context" x="1090" y="650" class="t-muted" font-size="9" text-anchor="middle">uvx windows-mcp · UIA 操控</text>
         </g>
 
         <!-- Connection labels -->
@@ -5466,7 +5478,7 @@
         </div>
         <ul>
           <li>&bull; gemdrive 以 SHA-256 基线校验后回写本地</li>
-          <li>&bull; Windows 通过 --root 沙盒 MCP 访问本地项目</li>
+          <li>&bull; Windows 双 MCP 黄金组合：--root 代码沙盒 + CursorTouch/Windows-MCP UIA 驱动</li>
         </ul>
       </div>
     </div>

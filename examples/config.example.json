@@ -2,6 +2,7 @@
   "app_name": "Gemini",
   "model_prefix": "Carbon",
   "max_running": 4,
+  "ui_backend": "auto",
   "state_dir": "~/.local/state/gemtask",
   "tasks_subdir": ".gemini-tasks",
   "tasks_dir_override": null,
@@ -12,5 +13,16 @@
   "idle_notify_interval_sec": 3600,
   "dev_env_prefix": "",
   "orchestrator_name": "the orchestrator",
-  "drive_root_folder": "gemini-dev"
+  "drive_root_folder": "gemini-dev",
+  "windows_mcp_transport": "stdio",
+  "windows_mcp_command": "uvx",
+  "windows_mcp_args": [
+    "windows-mcp",
+    "serve",
+    "--exclude-tools",
+    "PowerShell,Registry"
+  ],
+  "windows_mcp_use_vision": false,
+  "windows_use_clipboard_paste": true,
+  "windows_workspace_mcp_name": "gemini-local-workspace"
 }

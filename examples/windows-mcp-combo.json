@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "gemini-local-workspace": {
+      "command": "python",
+      "args": [
+        "C:\\tools\\gemini-carbon-kit\\mcp\\gemini_local_mcp.py",
+        "--root",
+        "D:\\workspace\\my-project",
+        "--allow-cmds",
+        "python,py,pytest,uv,node,npm,npx,pnpm,git,rg"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    },
+    "windows-mcp": {
+      "command": "uvx",
+      "args": [
+        "windows-mcp",
+        "serve",
+        "--exclude-tools",
+        "PowerShell,Registry"
+      ],
+      "env": {
+        "PYTHONUTF8": "1",
+        "WINDOWS_MCP_DISABLE_FLASH": "1",
+        "WINDOWS_MCP_MERGE_WORD_NODES": "1"
+      }
+    }
+  }
+}

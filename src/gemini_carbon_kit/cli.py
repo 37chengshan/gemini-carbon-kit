@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -13,15 +11,19 @@ from pathlib import Path
 from .config import KitConfig, apply_runtime_path, load_config
 from .drive_sync import apply_result, inspect_staging, pack_snapshot
 from .state import TaskStore, evaluate_task, running_tasks
-from .ui_macos import (
+from .ui_driver import (
     conversations,
     handle_attention,
     nudge_task,
     pump_queue,
+    relaunch_app,
+    resolve_ui_backend,
     snap,
     start_task,
+    ui_file_lock,
     watch_ui_approvals_loop,
 )
+from .ui_windows import validate_dual_mcp_config
 from .watcher import poll_status_once, watch_status_loop
 
 
@@ -33,6 +35,8 @@ def _build_config_from_ns(ns: argparse.Namespace) -> KitConfig:
         cfg.max_running = int(ns.max_running)
     if getattr(ns, "webhook_file", None):
         cfg.webhook_file = Path(ns.webhook_file).expanduser().resolve()
+    if getattr(ns, "ui_backend", None):
+        cfg.ui_backend = str(ns.ui_backend).strip().lower()
     apply_runtime_path(cfg)
     cfg.ensure_dirs()
     return cfg
@@ -41,8 +45,7 @@ def _build_config_from_ns(ns: argparse.Namespace) -> KitConfig:
 def _cmd_start(cfg: KitConfig, ns: argparse.Namespace) -> None:
     folder = str(Path(ns.folder).expanduser().resolve())
     prompt = ns.prompt if ns.prompt else Path(ns.prompt_file).expanduser().read_text(encoding="utf-8")
-    with open(cfg.ui_lock_file, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with ui_file_lock(cfg.ui_lock_file):
         out = start_task(cfg, folder, prompt, ns.id)
     print(json.dumps(out, ensure_ascii=False))
 
@@ -108,8 +111,7 @@ def _cmd_check(cfg: KitConfig, _ns: argparse.Namespace) -> None:
     convs = conversations(snap(cfg))
     approved: list[str] = []
 
-    with open(cfg.ui_lock_file, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with ui_file_lock(cfg.ui_lock_file):
         for task in store.all_tasks():
             if not task.get("acked") and evaluate_task(task, convs, cfg)[0].startswith("attention"):
                 ok, note = handle_attention(cfg, task)
@@ -194,8 +196,7 @@ def _cmd_ack(cfg: KitConfig, ns: argparse.Namespace) -> None:
 
 def _cmd_nudge(cfg: KitConfig, ns: argparse.Namespace) -> None:
     store = TaskStore(cfg)
-    with open(cfg.ui_lock_file, "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with ui_file_lock(cfg.ui_lock_file):
         for tid in ns.ids:
             task = store.load(tid) or sys.exit(f"unknown task id: {tid}")
             print(tid, nudge_task(cfg, task, getattr(ns, "message", None)))
@@ -212,18 +213,33 @@ def _cmd_watch(cfg: KitConfig, ns: argparse.Namespace) -> None:
 
 
 def _cmd_config(cfg: KitConfig, _ns: argparse.Namespace) -> None:
-    print(json.dumps(cfg.to_public_dict(), ensure_ascii=False, indent=2))
+    pub = cfg.to_public_dict()
+    pub["resolved_ui_backend"] = resolve_ui_backend(cfg)
+    print(json.dumps(pub, ensure_ascii=False, indent=2))
+
+
+def _cmd_validate_mcp(cfg: KitConfig, ns: argparse.Namespace) -> None:
+    del cfg
+    report = validate_dual_mcp_config(ns.mcp_config)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if not report.get("ok"):
+        sys.exit(1)
 
 
 def build_gemtask_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="gemtask",
-        description="Dispatch, queue, inspect, and watch coding tasks in the Gemini desktop app.",
+        description="Dispatch, queue, inspect, and watch coding tasks in the Gemini desktop app (macOS & Windows).",
     )
     p.add_argument("--config", help="Path to config.json")
     p.add_argument("--state-dir", help="Override state directory")
     p.add_argument("--max-running", type=int, help="Override max concurrent tasks")
     p.add_argument("--webhook-file", help="Override webhook secret file path")
+    p.add_argument(
+        "--ui-backend",
+        choices=("auto", "macos", "windows"),
+        help="Desktop UI driver backend (default: auto -> macOS agent-desktop on Darwin, Windows-MCP on Windows)",
+    )
 
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -271,6 +287,12 @@ def build_gemtask_parser() -> argparse.ArgumentParser:
     wc.add_argument("--once", action="store_true", help="Run a single file-watch pass and exit")
 
     sub.add_parser("config", help="Print active configuration (secrets redacted)")
+
+    vm = sub.add_parser(
+        "validate-mcp",
+        help="Validate a Windows Dual-MCP JSON file (gemini-local-mcp + CursorTouch/Windows-MCP)",
+    )
+    vm.add_argument("mcp_config", help="Path to mcpServers JSON file (e.g. examples/windows-mcp-combo.json)")
     return p
 
 
@@ -292,12 +314,12 @@ def gemtask_main(argv: list[str] | None = None) -> None:
             "ack": _cmd_ack,
             "watch": _cmd_watch,
             "config": _cmd_config,
+            "validate-mcp": _cmd_validate_mcp,
         }
         handlers[ns.cmd](cfg, ns)
     except RuntimeError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))
-        if ns.cmd in ("check", "events") and sys.platform == "darwin":
-            subprocess.run(["open", "-a", cfg.app_name], capture_output=True)
+        if ns.cmd in ("check", "events") and relaunch_app(cfg):
             flag = cfg.state_dir / "error-notified"
             if not flag.exists() or time.time() - flag.stat().st_mtime > cfg.idle_notify_interval_sec:
                 flag.touch()
