@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="#windows-用户-1-分钟开箱即用双击一键接入-gemini"><strong>⚡ Windows 一键部署</strong></a> ·
   <a href="#中文文档">中文文档</a> ·
   <a href="#解决什么问题">解决什么问题</a> ·
   <a href="#架构总览--architecture">架构图</a> ·
@@ -80,6 +81,34 @@ flowchart TB
 配套可视化与物料：[交互式架构图（HTML）](docs/architecture.html) · [静态架构全览图（PNG）](docs/architecture.png) · [演示视频工程](video/README.md) · [发布物料](launch/README.md)
 
 ## 中文文档
+
+### Windows 用户 1 分钟开箱即用（双击一键接入 Gemini）
+
+如果你是 **Windows 10 / 11 用户**，只想最快把本机接入 **Google Gemini（Windows 客户端 / 网页端 / macOS / 手机端通用，开启 `Always allow` 后无需敲 `@` 直接说话操控电脑）**，不需要手写任何命令或配置文件，直接用仓库内置的实测一键包 [`windows-oneclick/`](windows-oneclick/) 即可：
+
+#### 获取一键包（二选一）
+- **最省事（无需装 Git）**：前往 [GitHub Releases 最新版本](https://github.com/37chengshan/gemini-carbon-kit/releases/latest) 直接下载 **`gemini-carbon-kit-windows-oneclick.zip`**，**右键 → 全部解压缩**。
+- **已克隆仓库**：直接进入本仓库的 [`windows-oneclick/`](windows-oneclick/) 目录。
+
+#### 3 步完成接入（全程 1~2 分钟）
+1. **双击 `1_双击一键安装与配置.cmd`**（弹出管理员权限 UAC 提示点「是」），脚本会自动安装 `uv`、Python 3.14、`CursorTouch/Windows-MCP` 与 `cloudflared`，并在后台拉起零依赖 OAuth 2.1 安全网关（`gemini_mcp_gateway.py`，端口 `:8766` → 反代本地 Windows-MCP `:8765`）。
+2. **在中文向导里二选一配置公网 HTTPS 地址**：
+   - **`[1]` 永久固定域名（推荐，重启电脑地址永不变）**：提前在 Cloudflare 控制台 → 联网（Networking）→ 隧道（Tunnels）新建一个 Cloudflared 隧道，添加一条公共主机名路由指向 **`http://127.0.0.1:8766`**（路径 Path **务必留空**）；在向导里填入你的子域名（如 `win-mcp.example.com`），再直接粘贴页面上复制的整行隧道安装命令（脚本自动提取 `eyJ...` 令牌）。
+   - **`[2]` 免域名零门槛体验（推荐先试跑）**：什么账号和域名都不用准备，直接输入 `2` 回车，自动生成 `https://xxx.trycloudflare.com/mcp` 免费临时加密地址（仅重启电脑后需重新绑定一次）。
+3. **在 Gemini 完成绑定（首次仅 30 秒，全端自动同步）**：
+   - 安装完成后会**自动复制 MCP 地址到剪贴板**，并自动弹出**记事本（含地址 + 6 位本机授权码）**与 **Gemini 连接器绑定页**（[`gemini.google.com/customize/connectors`](https://gemini.google.com/customize/connectors)）；
+   - 点击右上角 **`+ Custom`** → 在 MCP Server URL 框按 `Ctrl+V` 粘贴地址（**Client ID / Secret 留空不填**）→ 点 **`Next`** → 勾选同意 → 点 **`Connect`**；
+   - 在弹出的本机深色授权页里输入记事本显示的 **6 位本机授权码** 点击确认；
+   - 绑定成功后，点进刚添加的应用，将权限改为 **`Always allow（始终允许）`**；
+   - 回到 Gemini Windows 桌面端 / 网页端 / 手机端，新建对话直接说 *“帮我看一下这台电脑有哪些硬盘分区和剩余空间”* 即可生效！
+
+#### 内置已解决的 Windows 实战坑 & 日常管理
+- **Clash / Sing-box / v2rayN「TUN 虚拟网卡模式」防断连**：脚本已自动把 Cloudflare Argo 隧道边缘段（`198.41.192.0/24`、`198.41.200.0/24`）指向物理网卡直连路由，不影响日常代理分流；若开启了强 DNS 劫持仍连接超时，在 Clash 扩展脚本 `dns.fake-ip-filter` 中加入 `"+.argotunnel.com"` 与 `"+.cftunnel.com"` 即可。
+- **静默开机自启 / 改配置 / 一键卸载**：首次配置已注册系统级静默开机自启（重启后后台无黑窗常驻）；改域名或 Token 双击 `2_重新修改域名或Token.cmd`；彻底停止并清理任务与路由双击 `3_停止并卸载开机自启.cmd`。
+- **支持纯离线秒装**：若在同目录放入预打包的 `runtime/` 离线组件库（含 `uv.exe`、`cloudflared.exe`、`python314` 与 `wheels/`），脚本会自动走纯离线安装。
+- **两档安全模式按需选用**：
+  - [`windows-oneclick/`](windows-oneclick/) 为**管理员最高权限全盘控制版**（零弹窗、零闪屏、全量工具开启），自带 6 位本机 PIN + OAuth 2.1 校验，**请勿将公网地址或授权码泄露给他人**；
+  - 若用于团队/无人值守自动化编码并需要把文件与命令锁死在项目目录内，请使用下方开发者沙盒双 MCP 模式（`scripts/setup-windows-mcp.ps1` + `gemini-local-mcp --root` + `uvx windows-mcp --exclude-tools PowerShell,Registry`）。
 
 ### 解决什么问题
 
@@ -165,6 +194,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-mcp.ps1 -Root D
 - **云端子代理磁盘隔离**：`invoke_subagent` 云端子代理仅有 `drive:*` 工具，读写本地仓库需经父会话配合 `gemdrive` 中转。
 
 ## English Documentation
+
+### Windows 1-Minute One-Click Setup (No CLI Required)
+
+Windows 10/11 users who want to connect their PC directly to **Google Gemini Connected Apps** (works across Gemini Windows desktop, web, macOS, and mobile apps—zero `@` mention once `Always allow` is enabled) can use the battle-tested [`windows-oneclick/`](windows-oneclick/) bundle directly:
+
+1. Download **`gemini-carbon-kit-windows-oneclick.zip`** from [GitHub Releases](https://github.com/37chengshan/gemini-carbon-kit/releases/latest) (or open [`windows-oneclick/`](windows-oneclick/) in this repo) and **extract all files**.
+2. Double-click **`1_双击一键安装与配置.cmd`** (accept UAC), then choose:
+   - **`[1]` Permanent custom domain (Cloudflare Named Tunnel)** pointing to `http://127.0.0.1:8766` (leave Path empty); or
+   - **`[2]` Zero-setup Quick Tunnel** (`trycloudflare.com`, no domain or Cloudflare account required).
+3. The script automatically installs `uv`, Python 3.14, `CursorTouch/Windows-MCP`, `cloudflared`, starts the zero-dependency OAuth 2.1 + RFC 9728/8414/7591 gateway (`gemini_mcp_gateway.py`), configures physical-gateway static routes so Clash/Sing-box **TUN mode** will not drop the tunnel, copies your `https://<domain>/mcp` URL, opens Notepad with your **6-digit Owner PIN**, and launches [`gemini.google.com/customize/connectors`](https://gemini.google.com/customize/connectors).
+4. Click **`+ Custom`** → paste the URL (leave Client ID / Secret blank) → **`Next`** → **`Connect`** → enter the 6-digit PIN → set permission to **`Always allow`**. Reconfigure anytime with `2_重新修改域名或Token.cmd` or fully stop & uninstall scheduled tasks/routes with `3_停止并卸载开机自启.cmd`.
+   - *Security note*: `windows-oneclick/` runs with full local admin privileges for personal PC control (keep your URL and 6-digit PIN private). For root-jailed automated coding pipelines, use the Developer Dual-MCP Sandbox setup below (`scripts/setup-windows-mcp.ps1` + `gemini-local-mcp --root`).
 
 `gemini-carbon-kit` turns the Gemini desktop app (**Carbon** in **Task Mode** on **macOS & Windows**) and cloud subagents into unattended, zero-popup, webhook-driven local coding workers:
 
